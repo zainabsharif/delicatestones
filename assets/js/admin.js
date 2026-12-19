@@ -340,6 +340,10 @@ function renderDashboard() {
     </nav>
 
     <section id="tab-orders">
+      <div class="prod-toolbar">
+        <span id="orderExportCount">All orders: 0</span>
+        <button type="button" class="btn btn-ghost" id="exportOrdersBtn" disabled>Download all orders (CSV)</button>
+      </div>
       <div class="chips" id="orderChips"></div>
       <div class="orders" id="orderList"><p class="empty">Loading orders…</p></div>
     </section>
@@ -416,6 +420,7 @@ function renderDashboard() {
     state.orderFilter = b.dataset.filter;
     renderOrders();
   });
+  document.getElementById('exportOrdersBtn').addEventListener('click', exportOrders);
   document.getElementById('orderList').addEventListener('click', onOrderAction);
 
   setupProductForm();
@@ -453,6 +458,8 @@ function renderOrders() {
   const list = document.getElementById('orderList');
   if (!list) return;
 
+  document.getElementById('orderExportCount').textContent = `All orders: ${state.orders.length}`;
+  document.getElementById('exportOrdersBtn').disabled = state.orders.length === 0;
   const pending = state.orders.filter((o) => o.status === 'pending').length;
   const countEl = document.getElementById('pendingCount');
   countEl.textContent = pending;
@@ -491,6 +498,7 @@ function orderHtml(o) {
     o.status !== 'cancelled' && (o.paid ? act('unpaid', 'Mark unpaid') : act('paid', 'Mark paid')),
     open && act('cancel', 'Cancel', 'btn-danger'),
     o.status === 'cancelled' && act('restore', 'Restore'),
+    act('delete', 'Delete order', 'btn-danger'),
   ].filter(Boolean).join('');
 
   return `
@@ -551,12 +559,63 @@ async function onOrderAction(e) {
       case 'restore':
         await updateDoc(ref, { status: 'pending', cancelledAt: null });
         break;
+      case 'delete':
+        if (!confirm(`Permanently delete order ${code}?\n\nThis cannot be undone. Purchase records used for review eligibility will remain.`)) break;
+        await deleteDoc(ref);
+        break;
     }
   } catch (err) {
     console.error(err);
     alert('That change could not be saved: ' + (err.code || err.message));
   }
   b.disabled = false;
+}
+
+function exportOrders() {
+  if (!state.orders.length) return;
+
+  const priorityFields = [
+    'createdAt', 'customerName', 'phone', 'address', 'city', 'notes',
+    'paymentMethod', 'total', 'status', 'paid', 'confirmedAt',
+    'deliveredAt', 'paidAt', 'cancelledAt',
+  ];
+  const orderFields = [...new Set(
+    state.orders.flatMap((order) => Object.keys(order).filter((key) => key !== 'id' && key !== 'items'))
+  )];
+  const columns = [
+    ['Order ID', (order) => order.id],
+    ['Order code', (order) => orderCode(order.id)],
+    ...priorityFields.filter((key) => orderFields.includes(key)).map((key) => [key, (order) => order[key]]),
+    ...orderFields.filter((key) => !priorityFields.includes(key)).sort().map((key) => [key, (order) => order[key]]),
+    ['Items (JSON)', (order) => order.items || []],
+  ];
+  const csvCell = (value) => {
+    let text;
+    if (value == null) text = '';
+    else if (value instanceof Date) text = value.toISOString();
+    else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') text = String(value);
+    else if (typeof value.toDate === 'function') text = value.toDate().toISOString();
+    else text = JSON.stringify(value, (_key, nestedValue) =>
+      nestedValue && typeof nestedValue.toDate === 'function'
+        ? nestedValue.toDate().toISOString()
+        : nestedValue);
+
+    if (typeof value === 'string' && /^\s*[=+\-@]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const rows = [
+    columns.map(([label]) => csvCell(label)),
+    ...state.orders.map((order) => columns.map(([, getValue]) => csvCell(getValue(order)))),
+  ];
+  const csv = `\uFEFF${rows.map((row) => row.join(',')).join('\r\n')}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `delicatestones-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Delivery unlocks reviews: one purchases/{phoneHash_productId} record per piece.

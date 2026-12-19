@@ -41,7 +41,7 @@ A website for the **DelicateStones** jewelry brand — showcasing the collection
 |---|---|
 | **🪶 The Collection** | Bracelets, necklaces, earrings, and made-to-order pieces, presented cleanly |
 | **🛒 Cart & Checkout** | Add pieces to a cart and finalise the order with cash on delivery or online payment — online payment hands the customer to WhatsApp to ask DelicateStones for account details |
-| **🗂️ Store Owner Page** | `admin.html` — sign in to add and price pieces, approve orders, change the password, and manage admin access; open it by clicking “DelicateStones” in the footer |
+| **🗂️ Store Owner Page** | `admin.html` — sign in to add and price pieces, approve or delete orders, export order data to CSV, change the password, and manage admin access; open it by clicking “DelicateStones” in the footer |
 | **⭐ Verified Reviews** | Customers can review a delivered piece; reviews appear publicly after admin approval |
 | **💬 One-Tap Questions** | Every product and the floating button open a pre-filled WhatsApp chat |
 | **📸 Instagram Linked** | Direct links straight to the brand's Instagram profile |
