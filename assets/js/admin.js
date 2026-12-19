@@ -9,7 +9,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-functions.js';
 import {
-  collection, doc, getDoc, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, setDoc,
+  collection, doc, getDoc, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc,
   writeBatch, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { SEED_PRODUCTS } from './catalogue-seed.js';
@@ -22,7 +22,6 @@ const state = {
   products: [],
   reviews: [],
   feedback: [],
-  notificationEmails: [],
   admins: [],
   editingId: null,
   formImage: '',
@@ -119,11 +118,6 @@ async function onUser(auth, user) {
       showListenError('revList', err);
       showListenError('fbList', err);
     }),
-    onSnapshot(doc(db, 'settings', 'orderNotifications'), (snap) => {
-      const emails = snap.exists() ? snap.data().emails : [];
-      state.notificationEmails = Array.isArray(emails) ? emails : [];
-      renderNotificationSettings();
-    }, showNotificationSettingsError),
   );
 }
 
@@ -183,20 +177,6 @@ function setupPasswordChange(auth) {
       submit.disabled = false;
     }
   });
-}
-
-function showNotificationSettingsError(err) {
-  console.error(err);
-  const status = document.getElementById('notificationSettingsError');
-  if (status) {
-    status.textContent = 'Could not load notification settings. Check that the updated Firestore rules are published.';
-    status.hidden = false;
-  }
-}
-
-function renderNotificationSettings() {
-  const input = document.getElementById('notificationEmails');
-  if (input && document.activeElement !== input) input.value = state.notificationEmails.join('\n');
 }
 
 function showAdminManagementMessage(message, isError) {
@@ -282,49 +262,6 @@ function setupAdminManagement() {
 
 }
 
-async function saveNotificationEmails(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const input = document.getElementById('notificationEmails');
-  const error = document.getElementById('notificationSettingsError');
-  const success = document.getElementById('notificationSettingsSuccess');
-  const submit = form.querySelector('button[type="submit"]');
-  const emails = input.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
-  const uniqueEmails = [...new Map(emails.map((email) => [email.toLowerCase(), email])).values()];
-
-  error.hidden = true;
-  success.hidden = true;
-  if (uniqueEmails.length > 50) {
-    error.textContent = 'Add no more than 50 email addresses.';
-    error.hidden = false;
-    return;
-  }
-  if (uniqueEmails.some((email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
-    error.textContent = 'Check the email addresses and try again. Enter one address per line.';
-    error.hidden = false;
-    return;
-  }
-
-  submit.disabled = true;
-  try {
-    await setDoc(doc(db, 'settings', 'orderNotifications'), {
-      emails: uniqueEmails,
-      updatedAt: serverTimestamp(),
-    });
-    state.notificationEmails = uniqueEmails;
-    success.textContent = uniqueEmails.length
-      ? 'Notification email addresses saved.'
-      : 'Notification emails disabled. Add an address to receive new-order alerts.';
-    success.hidden = false;
-  } catch (err) {
-    console.error(err);
-    error.textContent = 'Could not save email addresses: ' + (err.code || err.message);
-    error.hidden = false;
-  } finally {
-    submit.disabled = false;
-  }
-}
-
 function showListenError(id, err) {
   console.error(err);
   const el = document.getElementById(id);
@@ -399,7 +336,6 @@ function renderDashboard() {
       <button type="button" data-tab="products">Products</button>
       <button type="button" data-tab="feedback">Reviews to approve <span class="tab-count" id="fbCount" hidden></span></button>
       <button type="button" data-tab="reviews">Reviews</button>
-      <button type="button" data-tab="notifications">Order emails</button>
       <button type="button" data-tab="admins">Admins</button>
     </nav>
 
@@ -450,19 +386,6 @@ function renderDashboard() {
       <div class="rev-list" id="revList"><p class="empty">Loading reviews…</p></div>
     </section>
 
-    <section id="tab-notifications" hidden>
-      <div class="panel">
-        <h2>Order email notifications</h2>
-        <p>Enter one recipient address per line. Each address receives a summary when a new order is placed. Leave the list empty to turn off email alerts.</p>
-        <form class="ds-form" id="notificationSettingsForm">
-          <label>Email addresses<textarea id="notificationEmails" rows="6" autocomplete="off" placeholder="orders@example.com"></textarea></label>
-          <p class="ds-error" id="notificationSettingsError" hidden></p>
-          <p class="ds-success" id="notificationSettingsSuccess" hidden></p>
-          <button type="submit" class="btn btn-solid">Save email addresses</button>
-        </form>
-      </div>
-    </section>
-
     <section id="tab-admins" hidden>
       <div class="panel">
         <h2>Admin access</h2>
@@ -483,7 +406,7 @@ function renderDashboard() {
     if (!b) return;
     state.tab = b.dataset.tab;
     root.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
-    ['orders', 'products', 'feedback', 'reviews', 'notifications', 'admins'].forEach((t) => { document.getElementById('tab-' + t).hidden = t !== state.tab; });
+    ['orders', 'products', 'feedback', 'reviews', 'admins'].forEach((t) => { document.getElementById('tab-' + t).hidden = t !== state.tab; });
     if (state.tab === 'admins') refreshAdminList();
   });
 
@@ -522,8 +445,6 @@ function renderDashboard() {
   document.getElementById('revList').addEventListener('click', onReviewAction);
   document.getElementById('fbList').addEventListener('click', onFeedbackAction);
   document.getElementById('fbList').addEventListener('click', onReviewAction);
-  document.getElementById('notificationSettingsForm').addEventListener('submit', saveNotificationEmails);
-  renderNotificationSettings();
   setupAdminManagement();
 }
 

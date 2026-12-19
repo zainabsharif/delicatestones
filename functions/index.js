@@ -1,75 +1,13 @@
 const admin = require('firebase-admin');
 const { defineSecret, defineString } = require('firebase-functions/params');
-const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
 
 admin.initializeApp();
 
 const resendApiKey = defineSecret('RESEND_API_KEY');
-const orderEmailFrom = defineString('ORDER_EMAIL_FROM');
+const adminInviteFrom = defineString('ADMIN_INVITE_FROM');
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const firestore = admin.firestore();
-
-exports.notifyOrderCreated = onDocumentCreated({
-  document: 'orders/{orderId}',
-  region: 'us-central1',
-  retry: true,
-  secrets: [resendApiKey],
-}, async (event) => {
-  if (!event.data) throw new Error('Created order event did not include a document.');
-
-  const settings = await firestore.doc('settings/orderNotifications').get();
-  const emails = settings.exists ? settings.data().emails : [];
-  if (!Array.isArray(emails) || emails.length === 0) return;
-  if (emails.length > 50 || emails.some((email) => typeof email !== 'string' || !emailPattern.test(email))) {
-    throw new Error('Order notification settings contain invalid email addresses.');
-  }
-
-  const order = event.data.data();
-  const items = Array.isArray(order.items) ? order.items : [];
-  if (!items.length) throw new Error(`Order ${event.params.orderId} has no items.`);
-
-  const itemLines = items.map((item) => {
-    if (typeof item.name !== 'string' || !Number.isInteger(item.qty) || typeof item.price !== 'number') {
-      throw new Error(`Order ${event.params.orderId} contains an invalid item.`);
-    }
-    return `- ${item.qty} x ${item.name}: Rs. ${(item.price * item.qty).toLocaleString('en-PK')}`;
-  });
-
-  const text = [
-    'A new DelicateStones order was placed.',
-    `Order: ${event.params.orderId}`,
-    `Customer: ${order.customerName}`,
-    `Phone: ${order.phone}`,
-    `Delivery address: ${order.address}, ${order.city}`,
-    `Payment method: ${order.paymentMethod}`,
-    '',
-    'Items:',
-    ...itemLines,
-    '',
-    `Total: Rs. ${Number(order.total).toLocaleString('en-PK')}`,
-    `Notes: ${order.notes || 'None'}`,
-  ].join('\n');
-
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${resendApiKey.value()}`,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': event.id,
-    },
-    body: JSON.stringify({
-      from: orderEmailFrom.value(),
-      to: emails,
-      subject: `New DelicateStones order ${event.params.orderId.slice(0, 6).toUpperCase()}`,
-      text,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Resend rejected the order notification (${response.status}): ${await response.text()}`);
-  }
-});
 
 exports.manageAdmins = onCall({
   region: 'us-central1',
@@ -147,7 +85,7 @@ exports.manageAdmins = onCall({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: orderEmailFrom.value(),
+          from: adminInviteFrom.value(),
           to: [user.email],
           subject: 'Set up your DelicateStones admin account',
           text: [

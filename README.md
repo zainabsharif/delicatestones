@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/1b5c4b69-0a15-4a07-8890-ea61ef5065b8
 
 ## ✦ About
 
-A website for the **DelicateStones** jewelry brand — showcasing the collection, taking orders through a cart and checkout, and linking straight to Instagram and WhatsApp. The storefront is plain HTML/JS with Firebase behind the shop; an optional Firebase Function sends new-order email notifications.
+A website for the **DelicateStones** jewelry brand — showcasing the collection, taking orders through a cart and checkout, and linking straight to Instagram and WhatsApp. The storefront is plain HTML/JS with Firebase behind the shop; optional Firebase Functions support admin account invitations.
 
 <br>
 
@@ -43,7 +43,7 @@ A website for the **DelicateStones** jewelry brand — showcasing the collection
 |---|---|
 | **🪶 The Collection** | Bracelets, necklaces, earrings, and made-to-order pieces, presented cleanly |
 | **🛒 Cart & Checkout** | Add pieces to a cart and finalise the order with cash on delivery or online payment — online payment hands the customer to WhatsApp to ask DelicateStones for account details |
-| **🗂️ Store Owner Page** | `admin.html` — sign in to add and price pieces, approve orders, change the password, and manage email notifications and admin access; open it by clicking “DelicateStones” in the footer |
+| **🗂️ Store Owner Page** | `admin.html` — sign in to add and price pieces, approve orders, change the password, and manage admin access; open it by clicking “DelicateStones” in the footer |
 | **⭐ Verified Reviews** | Customers can review a delivered piece; reviews appear publicly after admin approval |
 | **💬 One-Tap Questions** | Every product and the floating button open a pre-filled WhatsApp chat |
 | **📸 Instagram Linked** | Direct links straight to the brand's Instagram profile |
@@ -150,12 +150,11 @@ Set up Firebase Authentication and Firestore on the free **Spark** plan:
 6. Back in **Firestore → Data**: **Start collection** `admins` → Document ID = the UID → add any field (e.g. `name` = `DelicateStones`) → Save.
 7. Optional hardening: **Authentication → Settings → User actions** → untick *Enable create (sign-up)* so nobody else can create accounts.
 8. On the deployed site, click **DelicateStones** in the footer to open the store owner page and sign in. Go to **Products → Import starter catalogue**, then type a price next to each piece. Pieces without a price show *"Price on request"* and can't be added to the cart. You can also open `admin.html` directly while testing locally.
-9. To receive new-order emails, open **Order emails** in the admin portal and enter one or more recipient addresses.
-10. To add another admin, an existing admin enters their email in the portal's **Admins** tab and confirms **Approve & create account**. Only after that approval does the backend create the Firebase account (if needed), grant admin access, and email a secure password-setup link. This requires the Functions email setup below. Existing admins can be removed there, but the currently signed-in admin and the last remaining admin cannot be removed through the portal.
+9. To add another admin, an existing admin enters their email in the portal's **Admins** tab and confirms **Approve & create account**. Only after that approval does the backend create the Firebase account (if needed), grant admin access, and email a secure password-setup link. This requires the Functions email setup below. Existing admins can be removed there, but the currently signed-in admin and the last remaining admin cannot be removed through the portal.
 
-### Email delivery (order notices and admin invitations)
+### Admin invitation emails
 
-Order notifications and admin-invitation emails are sent by Firebase Cloud Functions through Resend; the browser never receives the Resend API key. These email features require the Firebase **Blaze** (pay-as-you-go) plan, Node.js 22, the Firebase CLI, and a sender domain verified with Resend.
+Admin-invitation emails are sent by Firebase Cloud Functions through Resend; the browser never receives the Resend API key. This feature requires the Firebase **Blaze** (pay-as-you-go) plan, Node.js 22, the Firebase CLI, and a sender domain verified with Resend. Order email notifications are not supported.
 
 1. Create a Resend API key and verify the sender domain in Resend.
 2. From the repository root, install the function dependencies and store the API key as a Firebase secret:
@@ -171,15 +170,14 @@ Order notifications and admin-invitation emails are sent by Firebase Cloud Funct
    firebase deploy --only firestore:rules,functions --project delicate-stones
    ```
 
-   During deployment, set `ORDER_EMAIL_FROM` to a sender on the verified domain, for example `DelicateStones <orders@your-verified-domain.com>`.
-4. In the admin portal's **Order emails** tab, add the addresses that should receive new-order summaries. Leave the list empty to disable order notifications. The deployment also enables admin account invitations in the **Admins** tab.
+   During deployment, set `ADMIN_INVITE_FROM` to a sender on the verified domain, for example `DelicateStones <admin@your-verified-domain.com>`.
+4. The **Admins** tab can now invite another admin and email them a secure password-setup link.
 
 ### How it works
 
 | | |
 |---|---|
 | **Orders** | Checkout saves an order to the `orders` collection (status *New*, unpaid). Only the store owner can read orders — they contain phone numbers and addresses. |
-| **Order email notifications** | A Cloud Function sends new-order summaries to the addresses in the admin-only `settings/orderNotifications` document. Configure the Resend secret and verified sender before deploying the function. |
 | **Online payment** | After ordering, the customer gets a button that opens WhatsApp to DelicateStones with the order number, items, total, and a request for account details. The customer taps Send — a website can't send WhatsApp messages on its own without the paid WhatsApp Business API. |
 | **Order status** | On `admin.html`: *Approve* → *Mark delivered*, and *Mark paid* / *Mark unpaid* at any time. *Cancel* before delivery. |
 | **Reviews** | Marking an order delivered records which pieces that phone number bought. The review form asks for the phone number used to order; the database rules refuse any review that doesn't match a delivered purchase, and allow one review per piece per customer. New star-rated reviews and text feedback appear publicly only after admin approval. Older reviews without an approval status appear in the admin queue until approved. |

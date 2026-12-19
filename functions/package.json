@@ -1,6 +1,6 @@
 {
   "name": "delicatestones-functions",
-  "description": "DelicateStones order notification functions",
+  "description": "DelicateStones admin management functions",
   "private": true,
   "main": "index.js",
   "engines": {
