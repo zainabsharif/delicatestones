@@ -23,12 +23,10 @@
 
 ●&nbsp;&nbsp;●&nbsp;&nbsp;○&nbsp;&nbsp;●&nbsp;&nbsp;●&nbsp;&nbsp;○&nbsp;&nbsp;●&nbsp;&nbsp;●&nbsp;&nbsp;○&nbsp;&nbsp;●&nbsp;&nbsp;●&nbsp;&nbsp;○&nbsp;&nbsp;●
 
-<br>
-
-https://github.com/user-attachments/assets/1b5c4b69-0a15-4a07-8890-ea61ef5065b8
 
 
-<br>
+https://github.com/user-attachments/assets/6f9ee6a1-1de3-4903-90cb-2f9f549867ea
+
 
 
 ## ✦ About
