@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DelicateStones — Unique Beaded Treasures</title>
+<meta name="description" content="Handmade beaded bracelets and necklaces by Daniya. Shop the collection, browse on Instagram, and order directly on WhatsApp.">
+<link rel="icon" href="./assets/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<meta name="theme-color" content="#f6efe2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="./assets/page-transition.js?v=3"></script>
+<style>
+  :root{
+    --ink:#17140f;
+    --ink-dark:#0f0c07;
+    --ivory:#f6efe2;
+    --ivory-soft:#f2e7d5;
+    --card:#fffbf3;
+    --gold:#b6893c;
+    --gold-light:#e2c88f;
+    --teal:#4c6a63;
+    --blush:#d9b7a1;
+    --line: rgba(23,20,15,0.12);
+    --header-tan:#e6dcc8;
+    --gold-dark:#8a6a2e;
+    --maxw: 1180px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; font-size:112%;}
+  body{
+    background:
+      linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)),
+      url("./assets/Background/2.png"),
+      var(--ivory);
+    background-repeat: no-repeat, repeat, repeat;
+    background-size: cover, 420px, auto;
+    background-attachment: scroll, fixed, scroll;
+    color:var(--ink);
+    font-family:'Jost', sans-serif;
+    font-weight:300;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .serif{ font-family:'Cormorant Garamond', serif; font-weight:500; letter-spacing:0.01em; color:var(--ink-dark);}
+  .eyebrow{
+    font-size:0.72rem; letter-spacing:0.32em; text-transform:uppercase;
+    color:var(--gold); font-weight:500; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:16px; height:1px; background:var(--gold); display:inline-block;}
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 32px;}
+  a{ color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  button{ font-family:inherit; cursor:pointer;}
+
+  /* ---------- Beaded divider (signature element) ---------- */
+  .beads{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    padding: 46px 0; opacity:0.9;
+  }
+  .beads span{
+    width:9px; height:9px; border-radius:50%;
+    background: var(--blush);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .beads span:nth-child(3n), .beads span:nth-child(5n), .beads span:nth-child(7n){
+    background:var(--blush); width:9px; height:9px;
+  }
+
+  /* ---------- Nav ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(230,220,200,0.70);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+nav.wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-top:16px; padding-bottom:16px;
+  gap:16px;
+  flex-wrap:nowrap;
+}
+  .logo{ display:flex; align-items:center; gap:16px;}
+  .logo-mark{ width:44px; height:44px; border-radius:50%; object-fit:cover; display:block; }
+  .logo-word{ display:flex; flex-direction:column; gap:4px; font-family:'Cormorant Garamond', serif; line-height:1.05; }
+  .logo-word .brand{ font-size:1.5rem; letter-spacing:0.04em; font-weight:500; }
+  .logo-word .brand em{ font-style:normal; color:var(--gold); }
+  .logo-word .tagline{ font-size:0.78rem; letter-spacing:0.24em; text-transform:uppercase; color:#4a453b; font-weight:500; }
+  .category-list{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:24px; margin-bottom:28px; }
+  .category-list button{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:12px 18px; border-radius:999px; border:1px solid rgba(23,20,15,0.12);
+    background:rgba(255,255,255,0.86); color:#4a453b; font-size:1rem; letter-spacing:0.02em;
+    transition:all 0.22s ease; cursor:pointer;
+  }
+  .category-list button:hover,
+  .category-list button.active{ background:var(--gold); color:var(--ink); border-color:var(--gold); }
+  .category-list button:hover{ filter:brightness(0.85); }
+  .navlinks{ display:flex; gap:20px; font-size:0.88rem; letter-spacing:0.01em; white-space:nowrap; flex-shrink:0;}
+  .navlinks a{ position:relative; padding-bottom:4px; transition:color 0.25s ease, text-shadow 0.25s ease;}
+  .navlinks a::after{
+    content:""; position:absolute; left:0; bottom:0; width:0%; height:1px; background:var(--gold);
+    transition:width 0.3s ease;
+  }
+  .navlinks a:hover{ color:var(--gold-dark); text-shadow:0 0 10px rgba(182,137,60,0.55); }
+  .navlinks a:hover::after{ width:100%;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 24px; border-radius:999px; font-size:0.95rem; letter-spacing:0.06em;
+    border:1px solid var(--ink); transition:all 0.25s ease;
+  }
+  .btn-solid{ background:var(--ink); color:var(--ivory);}
+  .btn-solid:hover{ background:var(--gold); border-color:var(--gold); color:var(--ink); filter:brightness(0.85);}
+  .btn-ghost:hover{ background:var(--ink); color:var(--ivory); filter:brightness(0.85);}
+@media (max-width:860px){ .navlinks{display:none;} }
+
+@media (max-width:640px){
+  nav.wrap{ padding-top:12px; padding-bottom:12px; gap:8px; flex-wrap:nowrap; }
+  .logo{ gap:8px; min-width:0; flex:1 1 auto; overflow:hidden; }
+  .logo-mark{ width:30px; height:30px; flex:none; }
+  .logo-word{ min-width:0; }
+  .logo-word .brand{
+    font-size:1.05rem; letter-spacing:0.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+}
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:88px 0 40px; }
+  .hero .wrap{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr); gap:60px; align-items:center;}
+  @media (max-width:1100px){ .hero .wrap{ gap:48px; } }
+  @media (max-width:900px){ .hero .wrap{ grid-template-columns:1fr; gap:36px; } }
+  .hero h1{ font-size:clamp(3.2rem, 7vw, 5rem); line-height:1.02; margin:18px 0 22px;}
+  .hero h1 em{ font-style:italic; color:var(--gold);}
+  .hero p.lede{ font-size:1.05rem; max-width:44ch; color:#3a352c; margin-bottom:34px;}
+  .hero-ctas{ display:flex; gap:16px; flex-wrap:wrap;}
+
+  .medallion-wrap{ display:flex; align-items:center; justify-content:center; position:relative;}
+  .medallion{ animation: spin 60s linear infinite; width:100%; max-width:420px; height:auto; }
+  @media (prefers-reduced-motion: reduce){ .medallion{ animation:none; } }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  /* ---------- Section shell ---------- */
+  section{ padding:70px 0;}
+  section:nth-of-type(odd):not(.about){ background: rgba(246,239,226,0.18); }
+  section:nth-of-type(even):not(.about){ background: rgba(242,229,214,0.16); }
+  .section-head{ text-align:center; max-width:640px; margin:0 auto 46px;}
+  .section-head h2{ font-size:clamp(2rem,3.4vw,2.7rem); margin-top:14px;}
+  .section-head p{ margin-top:14px; color:#4a453b; font-size:1.08rem;}
+
+  /* ---------- Collection ---------- */
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; align-items:stretch; grid-auto-rows:1fr; }
+  @media (max-width:980px){ .grid-4{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid-4{ grid-template-columns:1fr;} }
+  .card{
+    display:flex; flex-direction:column; min-height:0; height:100%; align-self:stretch; background:rgba(255,251,243,0.75); border:1px solid var(--line); border-radius:4px;
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 20px 40px -20px rgba(23,20,15,0.25);}
+  .card-art{
+    aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg, rgba(239,228,207,0.5), rgba(248,242,230,0.5));
+    overflow:hidden;
+  }
+  .card-body{ padding:18px 18px 22px; display:flex; flex-direction:column; gap:14px; flex:1 1 auto; min-height:0;}
+  .card-body .eyebrow{ margin-bottom:0; font-size:0.85rem;}
+  .card-body h3{ font-size:1.6rem; margin:0; line-height:1.2; overflow-wrap:break-word; word-break:break-word; hyphens:auto; white-space:normal;}
+  .card-body p{ font-size:1.05rem; color:#5a5347; margin:0; line-height:1.65; overflow-wrap:break-word; word-break:break-word; white-space:normal;}
+  .card-body .ask{ font-size:0.95rem; letter-spacing:0.04em; color:var(--gold); display:inline-flex; gap:6px; align-items:center; transition:filter 0.2s ease;}
+  .card-body .ask::after{ content:"→"; transition:transform 0.25s ease;}
+  .card-body .ask:hover{ filter:brightness(0.75);}
+  .card-body .ask:hover::after{ transform:translateX(4px);}
+
+  /* ---------- Horizontal scroll rows (Best Sellers / Reviews) ---------- */
+  .scroll-row-wrap{ position:relative; }
+  .scroll-row{
+    display:flex; gap:20px; overflow-x:auto; scroll-behavior:smooth;
+    scroll-snap-type:x mandatory; padding:6px 4px 22px; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .scroll-row::-webkit-scrollbar{ display:none; }
+  .scroll-item{ scroll-snap-align:start; flex:0 0 auto; }
+  .scroll-arrow{
+    position:absolute; top:38%; transform:translateY(-50%);
+    width:46px; height:46px; border-radius:50%;
+    background:var(--card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 24px -10px rgba(23,20,15,0.3);
+    font-size:1.1rem; color:var(--ink-dark); z-index:5; transition:all 0.2s ease;
+  }
+  .scroll-arrow:hover{ background:var(--gold); color:var(--ink); border-color:var(--gold); filter:brightness(0.85);}
+  .scroll-arrow.left{ left:-10px; }
+  .scroll-arrow.right{ right:-10px; }
+  @media (max-width:760px){ .scroll-arrow{ display:none; } }
+
+  /* Best Sellers cards */
+  .bestseller-card{
+    display:block; width:230px; background:rgba(255,251,243,0.75); border:1px solid var(--line);
+    border-radius:4px; overflow:hidden; transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .bestseller-card:hover{ transform:translateY(-6px); box-shadow:0 20px 40px -20px rgba(23,20,15,0.25);}
+  .bestseller-art{ aspect-ratio:1/1; overflow:hidden; position:relative;}
+  .bestseller-art img{ width:100%; height:100%; object-fit:cover;}
+  .bestseller-badge{
+    position:absolute; top:10px; left:10px; background:var(--ink); color:var(--gold-light);
+    font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase; padding:5px 10px; border-radius:999px;
+  }
+  .bestseller-body{ padding:14px 16px 18px; display:flex; flex-direction:column; gap:8px;}
+  .bestseller-body h3{ font-size:1.2rem; line-height:1.25; margin:0;}
+  .bestseller-body .ask{ font-size:0.88rem; letter-spacing:0.04em; color:var(--gold); display:inline-flex; gap:6px; align-items:center; transition:filter 0.2s ease;}
+  .bestseller-body .ask::after{ content:"→"; transition:transform 0.25s ease;}
+  .bestseller-body .ask:hover{ filter:brightness(0.75);}
+  .bestseller-body .ask:hover::after{ transform:translateX(4px);}
+
+  /* Reviews cards */
+  .review-card{
+    width:300px; background:rgba(255,251,243,0.85); border:1px solid var(--line);
+    border-radius:4px; padding:24px 24px 20px; display:flex; flex-direction:column; gap:16px;
+  }
+  .review-stars{ color:var(--gold); font-size:1.05rem; letter-spacing:3px;}
+  .review-quote{ font-size:1.02rem; color:#3a352c; line-height:1.65; font-style:italic; flex:1;}
+  .review-meta{ display:flex; align-items:center; gap:12px;}
+  .review-avatar{
+    width:42px; height:42px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink); font-family:'Cormorant Garamond', serif; font-size:1.25rem; font-weight:600;
+  }
+  .review-name{ font-size:0.98rem; font-weight:500; color:var(--ink-dark);}
+  .review-item{ display:flex; align-items:center; gap:6px; font-size:0.8rem; color:#77705f; margin-top:3px;}
+  .review-item img{ width:22px; height:22px; border-radius:4px; object-fit:cover; flex:none;}
+
+  /* ---------- About ---------- */
+  .about{ background:var(--ink); color:var(--ivory);}
+  .about .wrap{ display:grid; grid-template-columns:0.85fr 1.15fr; gap:60px; align-items:center;}
+  @media (max-width:1100px){ .about .wrap{ gap:40px; } }
+  @media (max-width:900px){ .about .wrap{ grid-template-columns:1fr;} }
+  .about h2{ font-size:clamp(2.4rem,3.6vw,3.3rem); margin-bottom:20px;}
+  .about p{ color:#d9d3c4; margin-bottom:16px; font-size:1.12rem; max-width:52ch;}
+  .about-sign{ font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--gold-light); font-size:1.6rem; margin-top:22px;}
+  .values{ list-style:none; margin-top:26px; display:grid; gap:14px;}
+  .values li{ display:flex; gap:12px; font-size:1.05rem; color:#e8e2d3; align-items:flex-start;}
+  .values li .dot{ width:6px; height:6px; border-radius:50%; background:var(--gold); margin-top:8px; flex:none;}
+
+  /* ---------- Instagram ---------- */
+  .ig-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:10px;}
+  @media (max-width:700px){ .ig-grid{ grid-template-columns:repeat(2,1fr);} }
+  .ig-tile{
+    aspect-ratio:1/1; position:relative; overflow:hidden;
+    background:linear-gradient(150deg, rgba(239,228,207,0.5), rgba(248,242,230,0.5));
+  }
+  .ig-tile::after{
+    content:""; position:absolute; inset:0; background:rgba(23,20,15,0);
+    transition:background 0.3s ease;
+  }
+  .ig-tile:hover::after{ background:rgba(23,20,15,0.18);}
+  .ig-cta{ text-align:center; margin-top:34px;}
+
+  /* ---------- How to order ---------- */
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:34px; counter-reset:step;}
+  @media (max-width:820px){ .steps{ grid-template-columns:1fr;} }
+  .step{ position:relative; padding-left:0;}
+  .step .num{
+    font-family:'Cormorant Garamond', serif; font-size:2.8rem; color:var(--gold-light);
+    -webkit-text-stroke:1px var(--gold); color:transparent;
+    display:block; margin-bottom:10px;
+  }
+  .step h3{ font-size:1.45rem; margin-bottom:8px;}
+  .step p{ font-size:1.05rem; color:#4a453b;}
+
+  /* ---------- Footer ---------- */
+  footer{ background: rgba(230,220,200,0.70); border-top:1px solid var(--line); padding:54px 0 30px;}
+  .foot-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px; margin-bottom:40px;}
+  @media (max-width:760px){ .foot-grid{ grid-template-columns:1fr; gap:28px;} }
+  footer h4{ font-size:0.95rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:14px;}
+  footer .flinks{ display:grid; gap:10px; font-size:1rem; color:#4a453b;}
+  .foot-bottom{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.95rem; color:#77705f; border-top:1px solid var(--line); padding-top:22px;}
+
+  /* ---------- Floating WhatsApp button ---------- */
+  .wa-float{
+    position:fixed; right:24px; bottom:24px; z-index:60;
+    width:58px; height:58px; border-radius:50%;
+    background:#3b6a58; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 26px -8px rgba(30,60,50,0.55);
+    transition:transform 0.25s ease, filter 0.2s ease;
+  }
+  .wa-float:hover{ transform:scale(1.08); filter:brightness(0.85);}
+
+  /* ---------- Three.js scroll reveal ---------- */
+  section, .hero{ perspective:1400px; }
+  .reveal-3d{ will-change:transform, opacity; backface-visibility:hidden; }
+
+</style>
+<link rel="stylesheet" href="./assets/css/shop.css?v=5">
+<script type="module" src="./assets/js/home.js"></script>
+<script src="./assets/elegant.js?v=3" defer></script>
+</head>
+<body>
+<script>if (window.__pt) { window.__pt.earlyEnterCheck(); }</script>
+
+<header>
+  <nav class="wrap">
+    <a class="logo" href="index.html" aria-label="DelicateStones — home">
+      <img class="logo-mark" src="./assets/logo.jpg" alt="DelicateStones logo">
+      <div class="logo-word">
+        <div class="brand">Delicate<em>Stones</em></div>
+      </div>
+    </a>
+    <div class="navlinks">
+      <a href="collections.html">Collections</a>
+      <a href="#bestsellers">Best Sellers</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#instagram">Instagram</a>
+      <a href="#about">About</a>
+      <a href="#order">How to Order</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Handmade · Beaded · By Daniya</div>
+      <h1>Unique treasures,<br><em>strung</em> by hand.</h1>
+      <p class="lede">Every DelicateStones piece is beaded one bead at a time — designed to elevate your daily style, from a quiet morning to a night out.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-solid" href="collections.html">View Collections</a>
+        <a class="btn btn-ghost" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener">Follow @delicatestones_</a>
+      </div>
+    </div>
+    <div class="medallion-wrap">
+      <svg class="medallion" width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <defs>
+          <clipPath id="logoClip">
+            <circle cx="210" cy="210" r="175" />
+          </clipPath>
+        </defs>
+        <circle cx="210" cy="210" r="190" stroke="#e6dcc8" stroke-opacity="1" stroke-width="30"/>
+        <circle cx="210" cy="210" r="205" stroke="#b6893c" stroke-opacity="0.35" stroke-width="1"/>
+        <image x="30" y="30" width="360" height="360" xlink:href="./assets/logo.jpg" clip-path="url(#logoClip)" preserveAspectRatio="xMidYMid slice" />
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="beads" id="beadsA"></div>
+
+<section id="bestsellers">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">Fan Favorites</div>
+      <h2>Best Sellers</h2>
+      <p>The pieces customers keep coming back for. Scroll or use the arrows to browse.</p>
+    </div>
+    <div class="scroll-row-wrap">
+      <button type="button" class="scroll-arrow left" id="bsLeft" aria-label="Scroll best sellers left">&#8592;</button>
+      <div class="scroll-row" id="bestsellersRow">
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Bracelets/Pearl Blossom Woven Bracelet.jpeg" alt="Pearl Blossom Woven Bracelet">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Bracelet</div>
+            <h3>Pearl Blossom Woven Bracelet</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20the%20Pearl%20Blossom%20Woven%20Bracelet." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Necklaces/The Obsidian Y-Lariat Necklace.jpeg" alt="The Obsidian Y-Lariat Necklace">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Necklace</div>
+            <h3>The Obsidian Y-Lariat Necklace</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20The%20Obsidian%20Y-Lariat%20Necklace." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Earrings/Delicate Pearl Drop Set.jpeg" alt="Delicate Pearl Drop Set">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Earrings</div>
+            <h3>Delicate Pearl Drop Set</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20the%20Delicate%20Pearl%20Drop%20Set." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Keychains/Twilight Woven Bag Charm Keychain.jpeg" alt="Twilight Woven Bag Charm Keychain">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Keychain</div>
+            <h3>Twilight Woven Bag Charm Keychain</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20the%20Twilight%20Woven%20Bag%20Charm%20Keychain." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Friendship Bands/Earth & Weave.jpeg" alt="Trio Love friendship bands">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Friendship Bands</div>
+            <h3>Trio Love</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20the%20Trio%20Love%20friendship%20bands." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Rings/Pearl Blossom Woven Beaded Ring.jpeg" alt="Pearl Blossom Woven Beaded Ring">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Ring</div>
+            <h3>Pearl Blossom Woven Beaded Ring</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20the%20Pearl%20Blossom%20Woven%20Beaded%20Ring." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Sets/The Yin & Yang Eternal Bond.jpeg" alt="The Yin & Yang Eternal Bond">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Set</div>
+            <h3>The Yin & Yang Eternal Bond</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20The%20Yin%20%26%20Yang%20Eternal%20Bond." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+        <div class="scroll-item bestseller-card">
+          <div class="bestseller-art">
+            <span class="bestseller-badge">Bestseller</span>
+            <img src="./assets/Items/Bracelets/The Champagne Sparkle Band.jpeg" alt="The Champagne Sparkle Band">
+          </div>
+          <div class="bestseller-body">
+            <div class="eyebrow" style="font-size:0.68rem;">Bracelet</div>
+            <h3>The Champagne Sparkle Band</h3>
+            <a class="ask" href="https://wa.me/923211782222?text=Hi!%20I%27m%20interested%20in%20The%20Champagne%20Sparkle%20Band." target="_blank" rel="noopener">Ask about this piece</a>
+          </div>
+        </div>
+
+      </div>
+      <button type="button" class="scroll-arrow right" id="bsRight" aria-label="Scroll best sellers right">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<div class="beads" id="beadsB"></div>
+
+<section id="shop-collections">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">Browse by Type</div>
+      <h2>Collections</h2>
+      <p>Explore each collection, or scroll through to see everything we make. Tap a card to view the full collection.</p>
+    </div>
+    <div class="scroll-row-wrap">
+      <button type="button" class="scroll-arrow left" id="colLeft" aria-label="Scroll collections left">&#8592;</button>
+      <div class="scroll-row" id="collectionsRow">
+
+        <a class="scroll-item bestseller-card" href="collections.html#necklace">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Necklaces/The Obsidian Y-Lariat Necklace.jpeg" alt="Necklaces">
+          </div>
+          <div class="bestseller-body">
+            <h3>Necklaces</h3>
+          </div>
+        </a>
+
+        <a class="scroll-item bestseller-card" href="collections.html#bracelet">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Bracelets/Pearl Blossom Woven Bracelet.jpeg" alt="Bracelets">
+          </div>
+          <div class="bestseller-body">
+            <h3>Bracelets</h3>
+          </div>
+        </a>
+
+        <a class="scroll-item bestseller-card" href="collections.html#earring">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Earrings/Delicate Pearl Drop Set.jpeg" alt="Earrings">
+          </div>
+          <div class="bestseller-body">
+            <h3>Earrings</h3>
+          </div>
+        </a>
+
+        <a class="scroll-item bestseller-card" href="collections.html#ring">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Rings/Pearl Blossom Woven Beaded Ring.jpeg" alt="Rings">
+          </div>
+          <div class="bestseller-body">
+            <h3>Rings</h3>
+          </div>
+        </a>
+
+        <a class="scroll-item bestseller-card" href="collections.html#sets">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Sets/The Yin & Yang Eternal Bond.jpeg" alt="Sets">
+          </div>
+          <div class="bestseller-body">
+            <h3>Sets</h3>
+          </div>
+        </a>
+
+        <a class="scroll-item bestseller-card" href="collections.html#friendship">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Friendship Bands/Earth & Weave.jpeg" alt="Friendship Bands">
+          </div>
+          <div class="bestseller-body">
+            <h3>Friendship Bands</h3>
+          </div>
+        </a>
+
+        <a class="scroll-item bestseller-card" href="collections.html#keychain">
+          <div class="bestseller-art">
+            <img src="./assets/Items/Keychains/Twilight Woven Bag Charm Keychain.jpeg" alt="Keychains">
+          </div>
+          <div class="bestseller-body">
+            <h3>Keychains</h3>
+          </div>
+        </a>
+
+      </div>
+      <button type="button" class="scroll-arrow right" id="colRight" aria-label="Scroll collections right">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<div class="beads" id="beadsD"></div>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">Kind Words</div>
+      <h2>What customers say</h2>
+      <p>Verified reviews from customers who've received their DelicateStones pieces.</p>
+    </div>
+    <div class="scroll-row-wrap">
+      <button type="button" class="scroll-arrow left" id="revLeft" aria-label="Scroll reviews left">&#8592;</button>
+      <div class="scroll-row" id="reviewsRow">
+
+        <div class="scroll-item review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"The bracelet is even prettier in person — every bead is so neatly strung. Shipped fast too!"</p>
+          <div class="review-meta">
+            <div class="review-avatar" style="background:var(--gold-light);">A</div>
+            <div>
+              <div class="review-name">Ayesha K.</div>
+              <div class="review-item">
+                <img src="./assets/Items/Bracelets/Pearl Blossom Woven Bracelet.jpeg" alt="Pearl Blossom Woven Bracelet">
+                Purchased: Pearl Blossom Woven Bracelet
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-item review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"I get compliments every time I wear my necklace. Daniya was lovely to work with on sizing."</p>
+          <div class="review-meta">
+            <div class="review-avatar" style="background:var(--blush);">M</div>
+            <div>
+              <div class="review-name">Mahnoor S.</div>
+              <div class="review-item">
+                <img src="./assets/Items/Necklaces/The Obsidian Y-Lariat Necklace.jpeg" alt="The Obsidian Y-Lariat Necklace">
+                Purchased: The Obsidian Y-Lariat Necklace
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-item review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"Ordered a custom color for my earrings and they turned out exactly how I imagined."</p>
+          <div class="review-meta">
+            <div class="review-avatar" style="background:var(--gold);">Z</div>
+            <div>
+              <div class="review-name">Zara F.</div>
+              <div class="review-item">
+                <img src="./assets/Items/Earrings/Delicate Pearl Drop Set.jpeg" alt="Delicate Pearl Drop Set">
+                Purchased: Delicate Pearl Drop Set
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-item review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"My keychain has held up so well and gets so many 'where did you get that' moments."</p>
+          <div class="review-meta">
+            <div class="review-avatar" style="background:var(--teal); color:var(--ivory);">H</div>
+            <div>
+              <div class="review-name">Hina R.</div>
+              <div class="review-item">
+                <img src="./assets/Items/Keychains/Twilight Woven Bag Charm Keychain.jpeg" alt="Twilight Woven Bag Charm Keychain">
+                Purchased: Twilight Woven Bag Charm Keychain
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-item review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"The friendship bands were the perfect gift for my best friend — quality is amazing for the price."</p>
+          <div class="review-meta">
+            <div class="review-avatar" style="background:var(--gold-light);">S</div>
+            <div>
+              <div class="review-name">Sana T.</div>
+              <div class="review-item">
+                <img src="./assets/Items/Friendship Bands/Earth & Weave.jpeg" alt="Earth & Weave friendship bands">
+                Purchased: Trio Love friendship bands
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-item review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-quote">"Beautifully packaged and arrived faster than I expected. Will definitely order again."</p>
+          <div class="review-meta">
+            <div class="review-avatar" style="background:var(--blush);">N</div>
+            <div>
+              <div class="review-name">Noor A.</div>
+              <div class="review-item">
+                <img src="./assets/Items/Sets/The Yin & Yang Eternal Bond.jpeg" alt="The Yin & Yang Eternal Bond">
+                Purchased: The Yin & Yang Eternal Bond
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <button type="button" class="scroll-arrow right" id="revRight" aria-label="Scroll reviews right">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<div class="beads" id="beadsC"></div>
+
+<section id="instagram">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">Follow the Studio</div>
+      <h2>@delicatestones_</h2>
+      <p>New pieces, restocks, and behind-the-scenes beading go up on Instagram first.</p>
+    </div>
+    <div class="ig-grid">
+      <a class="ig-tile" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener" aria-label="Open @delicatestones_ on Instagram"><img src="./assets/Items/Bracelets/Pearl Blossom Woven Bracelet.jpeg" alt="Pearl Blossom Woven Bracelet" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/></a>
+      <a class="ig-tile" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener" aria-label="Open @delicatestones_ on Instagram"><img src="./assets/Items/Earrings/Delicate Pearl Drop Set.jpeg" alt="Delicate Pearl Drop Set (Earrings)" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/></a>
+      <a class="ig-tile" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener" aria-label="Open @delicatestones_ on Instagram"><img src="./assets/Items/Friendship Bands/Earth & Weave.jpeg" alt="Earth & Weave Friendship Bands" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/></a>
+      <a class="ig-tile" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener" aria-label="Open @delicatestones_ on Instagram"><img src="./assets/Items/Keychains/Twilight Woven Bag Charm Keychain.jpeg" alt="Twilight Woven Bag Charm Keychain" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/></a>
+      <a class="ig-tile" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener" aria-label="Open @delicatestones_ on Instagram"><img src="./assets/Items/Necklaces/The Obsidian Y-Lariat Necklace.jpeg" alt="The Obsidian Y-Lariat Necklace" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/></a>
+      <a class="ig-tile" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener" aria-label="Open @delicatestones_ on Instagram"><img src="./assets/Items/Rings/Pearl Blossom Woven Beaded Ring.jpeg" alt="Pearl Blossom Woven Beaded Ring" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/></a>
+    </div>
+    <div class="ig-cta">
+      <a class="btn btn-solid" href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener">Follow on Instagram</a>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div>
+      <svg width="220" height="220" viewBox="0 0 220 220" style="margin:0 auto; display:block;">
+        <defs>
+          <clipPath id="aboutLogoClip">
+            <circle cx="110" cy="110" r="100" />
+          </clipPath>
+        </defs>
+        <circle cx="110" cy="110" r="100" fill="none" stroke="#e2c88f" stroke-width="1" stroke-opacity="0.4"/>
+        <image x="10" y="10" width="200" height="200" xlink:href="./assets/logo.jpg" clip-path="url(#aboutLogoClip)" preserveAspectRatio="xMidYMid slice" />
+      </svg>
+    </div>
+    <div>
+      <div class="eyebrow" style="color:#e2c88f;">The Studio</div>
+      <h2 style="color:#e2c88f;">By Daniya, bead by bead.</h2>
+      <p>DelicateStones started as a small collection of beaded pieces made for friends. Every bracelet and necklace is still strung by hand. Threaded friendship bands and keychains woven with skill.</p>
+
+      <ul class="values">
+        <li><span class="dot"></span> Made to order, usually within a few days</li>
+        <li><span class="dot"></span> Adjustable sizing on most bracelets</li>
+
+
+      </ul>
+      <div class="about-sign">— Daniya</div>
+    </div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">How to Order</div>
+      <h2>Three simple steps</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h3>Add to Cart</h3>
+        <p>Browse the collection, add the pieces you love to your cart, and note any color or size preference at checkout.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3>Finalise Your Order</h3>
+        <p>Choose cash on delivery, or online payment — for online payment, you'll message Daniya on WhatsApp for the account details.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3>Handmade & Shipped</h3>
+        <p>Your piece is strung by hand and shipped in a branded box, with tracking shared over WhatsApp.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo" style="margin-bottom:14px;">
+          <img class="logo-mark" src="./assets/logo.jpg" alt="DelicateStones logo">
+          <div class="logo-word">
+            <div class="brand">Delicate<em>Stones</em></div>
+            <div class="tagline">handmade jewelry</div>
+          </div>
+        </div>
+        <p style="font-size:0.88rem; color:#4a453b; max-width:32ch;">Unique beaded treasures designed to elevate your daily style. By Daniya.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <div class="flinks">
+          <a href="collections.html">Collections</a>
+          <a href="#bestsellers">Best Sellers</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#instagram">Instagram</a>
+          <a href="#about">About</a>
+          <a href="#order">How to Order</a>
+        </div>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <div class="flinks">
+          <a href="https://wa.me/923211782222" target="_blank" rel="noopener">WhatsApp: +92 321 1782222</a>
+          <a href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener">Instagram: @delicatestones_</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 DelicateStones. All pieces handmade to order.</span>
+      <span>Site by Zainab Sharif</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="wa-float" href="https://wa.me/923211782222?text=Hi%20Daniya!%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.47 14.38c-.28-.14-1.64-.81-1.9-.9-.25-.09-.44-.14-.62.14-.18.28-.72.9-.88 1.08-.16.18-.32.2-.6.07-.28-.14-1.18-.44-2.24-1.39-.83-.74-1.39-1.66-1.55-1.94-.16-.28-.02-.43.12-.57.13-.13.28-.32.42-.49.14-.16.18-.28.28-.46.09-.18.05-.35-.02-.49-.07-.14-.62-1.5-.85-2.06-.22-.53-.45-.46-.62-.47-.16-.01-.35-.01-.53-.01-.18 0-.49.07-.74.35-.25.28-.97.95-.97 2.31 0 1.36.99 2.68 1.13 2.86.14.18 1.95 2.97 4.72 4.16.66.28 1.17.45 1.57.58.66.21 1.26.18 1.73.11.53-.08 1.64-.67 1.87-1.32.23-.65.23-1.2.16-1.32-.07-.12-.25-.19-.53-.33z"/><path d="M12.02 2C6.5 2 2.02 6.48 2.02 12c0 1.87.51 3.62 1.4 5.12L2 22l5.02-1.38A9.94 9.94 0 0 0 12.02 22C17.54 22 22 17.52 22 12S17.54 2 12.02 2zm0 18.13c-1.72 0-3.32-.5-4.66-1.36l-.33-.2-3.02.83.8-2.95-.22-.34a8.14 8.14 0 0 1-1.27-4.11c0-4.5 3.66-8.16 8.7-8.16 4.5 0 8.16 3.66 8.16 8.16s-3.66 8.13-8.16 8.13z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+  // ---- Beaded divider generator (signature element) ----
+  function makeBeads(id, count){
+    const el = document.getElementById(id);
+    let html = '';
+    for(let i=0;i<count;i++){ html += '<span></span>'; }
+    el.innerHTML = html;
+  }
+  makeBeads('beadsA', 26);
+  makeBeads('beadsB', 26);
+  makeBeads('beadsC', 26);
+  makeBeads('beadsD', 26);
+
+  // ---- Horizontal scroll row arrow controls (Best Sellers / Reviews) ----
+  function setupScrollArrows(rowId, leftBtnId, rightBtnId){
+    const row = document.getElementById(rowId);
+    const leftBtn = document.getElementById(leftBtnId);
+    const rightBtn = document.getElementById(rightBtnId);
+    if(!row || !leftBtn || !rightBtn) return;
+    const scrollAmount = () => Math.max(row.clientWidth * 0.85, 260);
+    leftBtn.addEventListener('click', ()=> row.scrollBy({ left: -scrollAmount(), behavior: 'smooth' }));
+    rightBtn.addEventListener('click', ()=> row.scrollBy({ left: scrollAmount(), behavior: 'smooth' }));
+  }
+  setupScrollArrows('bestsellersRow', 'bsLeft', 'bsRight');
+  setupScrollArrows('reviewsRow', 'revLeft', 'revRight');
+  setupScrollArrows('collectionsRow', 'colLeft', 'colRight');
+
+  // ---- Three.js powered section reveal: content flies/rotates in from empty space as each section scrolls into view ----
+  (function(){
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof THREE === 'undefined' || reduceMotion) return;
+
+    const targets = document.querySelectorAll(
+      '.hero .wrap > div, .section-head, .scroll-row-wrap, .about .wrap > div, .ig-grid, .ig-cta, .steps .step'
+    );
+
+    const state = new Map();
+
+    targets.forEach((el, i) => {
+      el.classList.add('reveal-3d');
+      el.style.transformOrigin = 'center bottom';
+      const obj = new THREE.Object3D();
+      obj.position.set(0, 70, -260);
+      obj.rotation.x = -0.35;
+      state.set(el, {
+        obj,
+        from: { pos: obj.position.clone(), rot: obj.rotation.clone() },
+        done: false,
+        delay: (i % 3) * 90
+      });
+      writeTransform(el, obj);
+      el.style.opacity = '0';
+    });
+
+    function writeTransform(el, obj){
+      obj.updateMatrix();
+      el.style.transform = 'matrix3d(' + obj.matrix.elements.join(',') + ')';
+    }
+
+    function animateIn(el){
+      const s = state.get(el);
+      if (!s || s.done) return;
+      s.done = true;
+      const startTime = performance.now() + s.delay;
+      const duration = 750;
+
+      function tick(now){
+        if (now < startTime){ requestAnimationFrame(tick); return; }
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        s.obj.position.set(
+          s.from.pos.x,
+          s.from.pos.y * (1 - eased),
+          s.from.pos.z * (1 - eased)
+        );
+        s.obj.rotation.x = s.from.rot.x * (1 - eased);
+        writeTransform(el, s.obj);
+        el.style.opacity = String(eased);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting){
+          animateIn(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2, rootMargin: '0px 0px -10% 0px' });
+
+    targets.forEach((el) => io.observe(el));
+  })();
+
+  if (window.__pt) {
+    window.__pt.initLinks();
+    window.__pt.initAnchorLinks();
+    window.__pt.completeEnterAnimation();
+  }
+</script>
+
+</body>
+</html>

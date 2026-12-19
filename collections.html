@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Collection — DelicateStones</title>
+<meta name="description" content="Browse the full DelicateStones collection — handmade beaded bracelets, necklaces, rings, earrings, friendship bands, and keychains. Order directly on WhatsApp.">
+<link rel="icon" href="./assets/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<meta name="theme-color" content="#f6efe2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="./assets/page-transition.js?v=3"></script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js">
+<script type="module" src="./assets/js/collections.js?v=8"></script>
+<style>
+  :root{
+    --ink:#17140f;
+    --ink-dark:#0f0c07;
+    --ivory:#f6efe2;
+    --ivory-soft:#f2e7d5;
+    --card:#fffbf3;
+    --gold:#b6893c;
+    --gold-light:#e2c88f;
+    --teal:#4c6a63;
+    --blush:#d9b7a1;
+    --line: rgba(23,20,15,0.12);
+    --gold-dark:#8a6a2e;
+    --maxw: 1180px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; font-size:112%;}
+  body{
+    background:
+      linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)),
+      url("./assets/Background/2.png"),
+      var(--ivory);
+    background-repeat: no-repeat, repeat, repeat;
+    background-size: cover, 420px, auto;
+    background-attachment: scroll, fixed, scroll;
+    color:var(--ink);
+    font-family:'Jost', sans-serif;
+    font-weight:300;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .serif{ font-family:'Cormorant Garamond', serif; font-weight:500; letter-spacing:0.01em; color:var(--ink-dark);}
+  .eyebrow{
+    font-size:0.72rem; letter-spacing:0.32em; text-transform:uppercase;
+    color:var(--gold); font-weight:500; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:16px; height:1px; background:var(--gold); display:inline-block;}
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 32px;}
+  a{ color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  button{ font-family:inherit; cursor:pointer;}
+
+  /* ---------- Beaded divider (signature element) ---------- */
+  .beads{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    padding: 46px 0; opacity:0.9;
+  }
+  .beads span{
+    width:9px; height:9px; border-radius:50%;
+    background: var(--blush);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .beads span:nth-child(3n), .beads span:nth-child(5n), .beads span:nth-child(7n){
+    background:var(--blush); width:9px; height:9px;
+  }
+
+  /* ---------- Nav ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(230,220,200,0.70);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+nav.wrap{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-top:18px; padding-bottom:18px;
+  gap:24px;
+  flex-wrap:nowrap;
+}
+  .logo{ display:flex; align-items:center; gap:16px;}
+  .logo-mark{ width:44px; height:44px; border-radius:50%; object-fit:cover; display:block; }
+  .logo-word{ display:flex; flex-direction:column; gap:4px; font-family:'Cormorant Garamond', serif; line-height:1.05; }
+  .logo-word .brand{ font-size:1.75rem; letter-spacing:0.06em; font-weight:500; }
+  .logo-word .brand em{ font-style:normal; color:var(--gold); }
+  .logo-word .tagline{ font-size:0.78rem; letter-spacing:0.24em; text-transform:uppercase; color:#4a453b; font-weight:500; }
+  .category-list{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:24px; margin-bottom:28px; }
+  .category-list button{
+    display:inline-flex; align-items:center; justify-content:center;
+    padding:12px 18px; border-radius:999px; border:1px solid rgba(23,20,15,0.12);
+    background:rgba(255,255,255,0.86); color:#4a453b; font-size:1rem; letter-spacing:0.02em;
+    transition:all 0.22s ease; cursor:pointer;
+  }
+  .category-list button:hover,
+  .category-list button.active{ background:var(--gold); color:var(--ink); border-color:var(--gold); }
+  .category-list button:hover{ filter:brightness(0.85); }
+.navlinks{ display:flex; gap:28px; font-size:0.95rem; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;}
+  .navlinks a{ position:relative; padding-bottom:4px; transition:color 0.25s ease, text-shadow 0.25s ease;}
+  .navlinks a::after{
+    content:""; position:absolute; left:0; bottom:0; width:0%; height:1px; background:var(--gold);
+    transition:width 0.3s ease;
+  }
+  .navlinks a:hover{ color:var(--gold-dark); text-shadow:0 0 10px rgba(182,137,60,0.55); }
+  .navlinks a:hover::after{ width:100%;}
+  .navlinks a.active::after{ width:100%;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 24px; border-radius:999px; font-size:0.95rem; letter-spacing:0.06em;
+    border:1px solid var(--ink); transition:all 0.25s ease;
+  }
+  .btn-solid{ background:var(--ink); color:var(--ivory);}
+  .btn-solid:hover{ background:var(--gold); border-color:var(--gold); color:var(--ink); filter:brightness(0.85);}
+  .btn-ghost:hover{ background:var(--ink); color:var(--ivory); filter:brightness(0.85);}
+  @media (max-width:860px){ .navlinks{display:none;} }
+
+@media (max-width:640px){
+  nav.wrap{ padding-top:12px; padding-bottom:12px; gap:8px; flex-wrap:nowrap; }
+  .logo{ gap:8px; min-width:0; flex:1 1 auto; overflow:hidden; }
+  .logo-mark{ width:30px; height:30px; flex:none; }
+  .logo-word{ min-width:0; }
+  .logo-word .brand{
+    font-size:1.05rem; letter-spacing:0.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+}
+  /* ---------- Page intro ---------- */
+  .page-intro{ padding:64px 0 8px; }
+  .page-intro .section-head{ margin-bottom:0; }
+
+  /* ---------- Section shell ---------- */
+  section{ padding:70px 0;}
+  section:nth-of-type(odd){ background: rgba(246,239,226,0.18); }
+  section:nth-of-type(even){ background: rgba(242,229,214,0.16); }
+  .section-head{ text-align:center; max-width:640px; margin:0 auto 46px;}
+  .section-head h2{ font-size:clamp(2rem,3.4vw,2.7rem); margin-top:14px;}
+  .section-head p{ margin-top:14px; color:#4a453b; font-size:1.08rem;}
+
+  /* ---------- Collection ---------- */
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; align-items:stretch; grid-auto-rows:1fr; }
+  @media (max-width:980px){ .grid-4{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid-4{ grid-template-columns:1fr;} }
+  .card{
+    display:flex; flex-direction:column; min-height:0; height:100%; align-self:stretch; background:rgba(255,251,243,0.75); border:1px solid var(--line); border-radius:4px;
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 20px 40px -20px rgba(23,20,15,0.25);}
+  .card-art{
+    aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg, rgba(239,228,207,0.5), rgba(248,242,230,0.5));
+    overflow:hidden;
+  }
+  .card-body{ padding:18px 18px 22px; display:flex; flex-direction:column; gap:14px; flex:1 1 auto; min-height:0;}
+  .piece-count{ font-weight:700; font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-dark); margin-top:-6px; }
+  .card-body .eyebrow{ margin-bottom:0; font-size:0.85rem;}
+  .card-body h3{ font-size:1.6rem; margin:0; line-height:1.2; overflow-wrap:break-word; word-break:break-word; hyphens:auto; white-space:normal;}
+  .card-body p{ font-size:1.05rem; color:#5a5347; margin:0; line-height:1.65; overflow-wrap:break-word; word-break:break-word; white-space:normal;}
+  .card-body .ask{ font-size:0.95rem; letter-spacing:0.04em; color:var(--gold); display:inline-flex; gap:6px; align-items:center; transition:filter 0.2s ease;}
+  .card-body .ask::after{ content:"→"; transition:transform 0.25s ease;}
+  .card-body .ask:hover{ filter:brightness(0.75);}
+  .card-body .ask:hover::after{ transform:translateX(4px);}
+
+  /* ---------- Footer ---------- */
+  footer{ background: rgba(230,220,200,0.70); border-top:1px solid var(--line); padding:54px 0 30px;}
+  .foot-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px; margin-bottom:40px;}
+  @media (max-width:760px){ .foot-grid{ grid-template-columns:1fr; gap:28px;} }
+  footer h4{ font-size:0.95rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:14px;}
+  footer .flinks{ display:grid; gap:10px; font-size:1rem; color:#4a453b;}
+  .foot-bottom{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.95rem; color:#77705f; border-top:1px solid var(--line); padding-top:22px;}
+
+  /* ---------- Floating WhatsApp button ---------- */
+  .wa-float{
+    position:fixed; right:24px; bottom:24px; z-index:60;
+    width:58px; height:58px; border-radius:50%;
+    background:#3b6a58; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 26px -8px rgba(30,60,50,0.55);
+    transition:transform 0.25s ease, filter 0.2s ease;
+  }
+  .wa-float:hover{ transform:scale(1.08); filter:brightness(0.85);}
+
+</style>
+<link rel="stylesheet" href="./assets/css/shop.css?v=7">
+<script src="./assets/elegant.js?v=3" defer></script>
+</head>
+<body>
+<script>if (window.__pt) { window.__pt.earlyEnterCheck(); }</script>
+
+<header>
+  <nav class="wrap">
+    <a class="logo" href="index.html" aria-label="DelicateStones — home">
+      <img class="logo-mark" src="./assets/logo.jpg" alt="DelicateStones logo">
+      <div class="logo-word">
+        <div class="brand">Delicate<em>Stones</em></div>
+      </div>
+    </a>
+    <div class="navlinks">
+      <a href="index.html">Home</a>
+      <a href="collections.html" class="active">Collections</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#instagram">Instagram</a>
+      <a href="index.html#order">How to Order</a>
+    </div>
+  </nav>
+</header>
+
+<section class="page-intro">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center;">The Collection</div>
+      <h2>Every piece, one place</h2>
+      <p>Filter by category below, add your favourites to the cart, and check out with cash on delivery or online payment. Questions? Tap "Ask about this piece" to message Daniya on WhatsApp.</p>
+    </div>
+  </div>
+</section>
+
+<div class="beads" id="beadsA"></div>
+
+<section id="collection">
+  <div class="wrap">
+    <div class="category-list" aria-label="Product categories">
+      <button type="button" data-category="all" class="active">All</button>
+      <button type="button" data-category="necklace">Necklaces</button>
+      <button type="button" data-category="sets">Sets</button>
+      <button type="button" data-category="ring">Rings</button>
+      <button type="button" data-category="bracelet">Bracelets</button>
+      <button type="button" data-category="earring">Earrings</button>
+      <button type="button" data-category="friendship">Friendship Bands</button>
+      <button type="button" data-category="keychain">Keychains</button>
+    </div>
+    <div class="grid-4">
+      <!-- Filled in by assets/js/collections.js from the products database -->
+    </div>
+  </div>
+</section>
+
+<div class="beads" id="beadsB"></div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo" style="margin-bottom:14px;">
+          <img class="logo-mark" src="./assets/logo.jpg" alt="DelicateStones logo">
+          <div class="logo-word">
+            <div class="brand">Delicate<em>Stones</em></div>
+            <div class="tagline">handmade jewelry</div>
+          </div>
+        </div>
+        <p style="font-size:0.88rem; color:#4a453b; max-width:32ch;">Unique beaded treasures designed to elevate your daily style. By Daniya.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <div class="flinks">
+          <a href="collections.html">Collections</a>
+          <a href="index.html#about">About</a>
+          <a href="index.html#order">How to Order</a>
+        </div>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <div class="flinks">
+          <a href="https://wa.me/923211782222" target="_blank" rel="noopener">WhatsApp: +92 321 1782222</a>
+          <a href="https://www.instagram.com/delicatestones_/" target="_blank" rel="noopener">Instagram: @delicatestones_</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 DelicateStones. All pieces handmade to order.</span>
+      <span>Site by Zainab Sharif</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="wa-float" href="https://wa.me/923211782222?text=Hi%20Daniya!%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.47 14.38c-.28-.14-1.64-.81-1.9-.9-.25-.09-.44-.14-.62.14-.18.28-.72.9-.88 1.08-.16.18-.32.2-.6.07-.28-.14-1.18-.44-2.24-1.39-.83-.74-1.39-1.66-1.55-1.94-.16-.28-.02-.43.12-.57.13-.13.28-.32.42-.49.14-.16.18-.28.28-.46.09-.18.05-.35-.02-.49-.07-.14-.62-1.5-.85-2.06-.22-.53-.45-.46-.62-.47-.16-.01-.35-.01-.53-.01-.18 0-.49.07-.74.35-.25.28-.97.95-.97 2.31 0 1.36.99 2.68 1.13 2.86.14.18 1.95 2.97 4.72 4.16.66.28 1.17.45 1.57.58.66.21 1.26.18 1.73.11.53-.08 1.64-.67 1.87-1.32.23-.65.23-1.2.16-1.32-.07-.12-.25-.19-.53-.33z"/><path d="M12.02 2C6.5 2 2.02 6.48 2.02 12c0 1.87.51 3.62 1.4 5.12L2 22l5.02-1.38A9.94 9.94 0 0 0 12.02 22C17.54 22 22 17.52 22 12S17.54 2 12.02 2zm0 18.13c-1.72 0-3.32-.5-4.66-1.36l-.33-.2-3.02.83.8-2.95-.22-.34a8.14 8.14 0 0 1-1.27-4.11c0-4.5 3.66-8.16 8.7-8.16 4.5 0 8.16 3.66 8.16 8.16s-3.66 8.13-8.16 8.13z"/></svg>
+</a>
+
+<script>
+  // ---- Beaded divider generator (signature element) ----
+  function makeBeads(id, count){
+    const el = document.getElementById(id);
+    let html = '';
+    for(let i=0;i<count;i++){ html += '<span></span>'; }
+    el.innerHTML = html;
+  }
+  makeBeads('beadsA', 26);
+  makeBeads('beadsB', 26);
+
+  if (window.__pt) {
+    window.__pt.initLinks();
+    window.__pt.initAnchorLinks();
+    window.__pt.completeEnterAnimation();
+  }
+</script>
+
+</body>
+</html>

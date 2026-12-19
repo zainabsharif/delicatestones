@@ -1,0 +1,122 @@
+// The original hand-written collection, in page order.
+// Used two ways: shown as-is while Firebase isn't configured, and imported
+// into the database from the Store Owner page ("Import starter catalogue").
+// Prices are set afterwards from the Store Owner page.
+const I = './assets/Items/';
+
+const RAW = [
+  ['sets', 'Layered Turquoise', 'Necklaces/Turquoise Tube & Gold Drop Lariat Set.jpeg',
+    'Double-layer beaded necklace with a warm golden clasp. Statement piece.'],
+  ['ring', 'Pearl Blossom Woven Beaded Ring', 'Rings/Pearl Blossom Woven Beaded Ring.jpeg',
+    'A delicate, handcrafted band ring intricately woven with luminous mini ivory pearl beads into a soft, textured lattice pattern, offering a dainty and elegant touch to your everyday ring stack.'],
+  ['bracelet', 'Labubu Charm', 'Bracelets/The Garnet labubu Charm.jpeg',
+    'Brown beaded Bracelet with a hand-set Labubu charm for style.'],
+  ['keychain', 'The Noir Ribbon Keyring', 'Keychains/The Noir Ribbon Keyring.jpeg',
+    'A hand-crocheted black rope bow charm attached to a gunmetal key ring and swivel clasp, combining a coquette silhouette with a dark aesthetic.'],
+  ['keychain', 'Keychain Bag Charm', 'Keychains/Keychain Bag Charm.jpeg',
+    'A hand-knotted woven chevron keychain styled in warm mocha brown, tan, and white threads with a playful tassel trim, attached to a durable metal key ring.'],
+  ['keychain', 'Twilight Woven Bag Charm Keychain', 'Keychains/Twilight Woven Bag Charm Keychain.jpeg',
+    'A vibrant hand-braided macramé bag charm featuring a chevron pattern in shades of deep purple, dusty pink, black, and white thread, finished with a tasseled edge for a pop of color on any bag or set of keys.'],
+  ['keychain', 'Earth-Tone Chevron Friendship Keychain', 'Keychains/Earth-Tone Chevron Friendship Keychain.jpeg',
+    'An earthy, boho-inspired woven keychain charm featuring a classic chevron pattern crafted from brown, beige, and cream embroidery threads. Finished with a tassel tail and attached to a durable key ring.'],
+  ['keychain', 'Monochrome Pixel Heart & Chain Pin', 'Keychains/Monochrome Pixel Heart & Chain Pin.jpeg',
+    'A striking edgy-chic safety pin brooch featuring a beaded pixel-style heart woven from black and cream faceted beads. Suspended below are layered draping gunmetal and metallic chains that add motion and a grunge flair.'],
+  ['keychain', 'Deadpool Beaded Safety Pin Pin', 'Keychains/Deadpool Beaded Safety Pin Pin.jpeg',
+    'Add some Merc-with-a-Mouth attitude to your gear with this handcrafted beaded safety pin brooch showcasing Deadpool’s signature mask. Made using faceted red, black, and white beads.'],
+  ['keychain', 'Spider-Man Beaded Safety Pin', 'Keychains/Spider-Man Beaded Safety Pin.jpeg',
+    'Show off your superhero fandom with this handmade beaded safety pin brooch featuring the iconic Spider-Man mask motif. Crafted with vibrant red, black, and white faceted beads woven onto looped wire strands.'],
+  ['friendship', 'Trio Love', 'Friendship Bands/Earth & Weave.jpeg',
+    'Three braided bands in soft gold, blush, and teal — perfect for matching with a friend.'],
+  ['sets', 'Crystal Initial Bead Set', 'Sets/Crystal Initial Bead Bracelets.jpeg',
+    'Faceted warm amber-golden crystal bead strands, each featuring a white round initial charm.'],
+  ['sets', 'The Crystal Tide Set', 'Sets/The Crystal Tide Bracelet.jpeg',
+    'A double-strand bracelet featuring faceted aqua-blue crystal beads and golden accents that evoke a sparkling sea.'],
+  ['sets', 'The Lilac Teardrop Strand', 'Sets/The Lilac Teardrop Strand.jpeg',
+    'A stunning double-strand bracelet featuring faceted lilac teardrop beads beautifully interwoven with warm amber and gold accent beads for a radiant, layered look'],
+  ['sets', 'Peridot & Gold Meadow Crystal Stack', 'Sets/Peridot & Gold Meadow Crystal Stack.jpeg',
+    'A fresh, vibrant duo featuring peridot green faceted crystals combined with champagne accents in a delicate strand and a woven mesh band.'],
+  ['sets', 'The Yin & Yang Eternal Bond', 'Sets/The Yin & Yang Eternal Bond.jpeg',
+    'Striking contrast pairing luminous white beads with bold black beads, joined by a magnetic heart closure.'],
+  ['sets', 'The Coastal Frost Set', 'Sets/The Coastal Frost Set.jpeg',
+    'Matching beachside bracelets made of icy, translucent frosted cracked quartz beads, holding a shared magnetic heart token.'],
+  ['sets', 'The Meadow Charm Chain', 'Sets/The Meadow Charm Chain.jpeg',
+    'A playful gold-tone link chain bracelet adorned with a whimsical trio of charms.'],
+  ['sets', 'Midnight Lattice Gemstone Set', 'Sets/Midnight Lattice Gemstone Set.jpeg',
+    'A striking two-piece black beaded set featuring a sleek single bead strand and an intricate, woven gold-and-black lattice design.'],
+  ['sets', 'Delicate Pearl Drop Set', 'Necklaces/Delicate Pearl Drop Set.jpeg',
+    'The Ivory Teardrop Choker: Delicate white seed pearl necklace linked with golden rings and a centered pearlescent teardrop charm.\nThe Ivory Teardrop Earrings: Matching golden hook earrings with single, luminous pearlescent teardrops.'],
+  ['necklace', 'The Obsidian Y-Lariat Necklace', 'Necklaces/The Obsidian Y-Lariat Necklace.jpeg',
+    'A sleek, dark minimalist jewelry set crafted with black cylindrical tube beads and golden accents.'],
+  ['bracelet', 'The Champagne Sparkle Band', 'Bracelets/The Champagne Sparkle Band.jpeg',
+    'A beautifully woven cluster band featuring faceted, champagne-hued crystal beads and gold accents that catch the light for a sophisticated sparkle.'],
+  ['bracelet', 'The Coquette Bow Pearl', 'Bracelets/The Coquette Bow Pearl.jpeg',
+    'Classic white pearl strand bracelet featuring a centered vintage-inspired polished golden bow charm.'],
+  ['bracelet', 'The Ivory Blossom Lattice', 'Bracelets/The Ivory Blossom Lattice.jpeg',
+    'A delicate, lace-like bracelet meticulously woven from ivory pearl beads into an intricate floral pattern.'],
+  ['bracelet', 'The Petite Kitty Crystal Beaded Bracelet', 'Bracelets/The Petite Kitty Crystal Beaded Bracelet.jpeg',
+    'A playful, minimalist Hello Kitty-inspired bracelet handcrafted with fine white, black, and amber faceted crystal beads subtly forming the iconic silhouette.'],
+  ['bracelet', 'Champagne Shimmer Beaded Bracelet', 'Bracelets/Champagne Shimmer Beaded Bracelet.jpeg',
+    'Elegant hand-woven bracelet featuring champagne and iridescent facetted crystal beads connected with gold-toned accent loops, catching the light with a soft sparkle.'],
+  ['bracelet', 'Golden Glow Pearl & Crystal Bracelet', 'Bracelets/Golden Glow Pearl & Crystal Bracelet.jpeg',
+    'Delicate line bracelet combining luminous white pearl beads with warm amber.'],
+  ['bracelet', 'Onyx Noir Beaded Bracelet', 'Bracelets/Onyx Noir Beaded Bracelet.jpeg',
+    'Sleek and minimalist, this polished black onyx-style beaded bracelet brings a bold, modern edge to everyday sophistication.'],
+  ['bracelet', 'Duo-Tone Monochrome Pearl & Onyx Bracelet', 'Bracelets/Duo-Tone Monochrome Pearl & Onyx Bracelet.jpeg',
+    'A stylish alternating pattern of lustrous white pearls and glossy black beads, balancing classic elegance with modern contrast.'],
+  ['bracelet', 'Classic Cream Pearl Strand Bracelet', 'Bracelets/Classic Cream Pearl Strand Bracelet.jpeg',
+    'Timeless single-strand bracelet featuring round, soft cream-toned freshwater-style pearl beads with a smooth luster that elevates any outfit.'],
+  ['bracelet', 'Pearl Blossom Woven Bracelet', 'Bracelets/Pearl Blossom Woven Bracelet.jpeg',
+    'Intricately woven band of tiny cream pearl beads arranged in a textured lace-like weave, offering delicate charm and feminine detail.'],
+  ['bracelet', 'Lime Meadow Geometric Beaded Bracelet', 'Bracelets/Lime Meadow Geometric Beaded Bracelet.jpeg',
+    'A vibrant, open-work geometric band fashioned from bright lime green seed beads, bringing a playful pop of fresh spring color to your wrist.'],
+  ['bracelet', 'Ivory Crystal Woven Bracelet', 'Bracelets/Ivory Crystal Woven Bracelet.jpeg',
+    'An intricately woven bracelet crafted with shimmering opalescent white faceted crystal beads, offering a soft, luminous glow with a delicate vintage feel.'],
+  ['bracelet', 'Obsidian Lattice Woven Bracelet', 'Bracelets/Obsidian Lattice Woven Bracelet.jpeg',
+    'An eye-catching double-row lattice bracelet using glossy jet-black beads offset with tiny gold-tones.'],
+  ['bracelet', 'Lilac Mist & Crystal Ladder Bracelet', 'Bracelets/Lilac Mist & Crystal Ladder Bracelet.jpeg',
+    'Soft pastel lavender crystal beads aligned with smooth white cylindrical bar accents in a clean, contemporary ladder weave structure.'],
+  ['bracelet', 'Sage & Cream Ladder Weave Bracelet', 'Bracelets/Sage & Cream Ladder Weave Bracelet.jpeg',
+    'Calming pale green faceted crystals anchored by vertical cream cylinder beads, offering an earthy, soft-toned look for everyday luxury.'],
+  ['bracelet', 'Sky Blue Open-Lattice Bracelet', 'Bracelets/Sky Blue Open-Lattice Bracelet.jpeg',
+    'Crisp, shimmering sky-blue crystal beads woven into a light, open-work lattice band that mimics the cool sparkle of clear summer waters.'],
+  ['earring', 'Delicate Pearl Drop Set', 'Earrings/Delicate Pearl Drop Set.jpeg',
+    'Golden hook earrings featuring a single, luminous pearlescent teardrop.'],
+  ['earring', 'Turquoise Tube & Gold Drop Lariat Set', 'Earrings/Turquoise Tube & Gold Drop Lariat Set.jpeg',
+    'Drop earrings formed from a ring of vibrant blue tube beads finished with golden hardware.'],
+  ['friendship', 'The Aegean Duo', 'Friendship Bands/The Aegean Duo.jpeg',
+    'A complementary two-piece set featuring sea-inspired chevron weaves and a slender twisted cord.'],
+  ['friendship', 'The Caspian Plaid', 'Friendship Bands/The Caspian Plaid.jpeg',
+    'An intricately knotted friendship bracelet featuring a crisp, geometric diamond-plaid pattern woven in refreshing shades of cobalt blue, sky blue, and clean white.'],
+  ['friendship', 'The Rosewood Chevron', 'Friendship Bands/The Rosewood Chevron.jpeg',
+    'A classic, beautifully woven pattern in soft pink and crisp white tones for an effortlessly casual look.'],
+  ['friendship', 'The Scarlet Pearl Cord', 'Friendship Bands/The Scarlet Pearl Cord.jpeg',
+    'Rich, deep-red braided macramé bands stacked beautifully, anchored by a single luminous centerpiece pearl bead.'],
+  ['friendship', 'Ocean Wave Blue Chevron Friendship Bracelet', 'Friendship Bands/Ocean Wave Blue Chevron Friendship Bracelet.jpeg',
+    'A cool-toned woven chevron bracelet crafted with shades of navy blue, ice blue, and white thread, perfect for stacking or solo summer wear.'],
+  ['friendship', 'Patriot Chevron Woven Friendship Bracelet', 'Friendship Bands/Patriot Chevron Woven Friendship Bracelet.jpeg',
+    'Classic hand-braided woven chevron bracelet featuring a bold red, white, and dark blue pattern for a nautical or Americana-inspired everyday look.'],
+];
+
+// Bracelets and friendship bands are split into single pieces and grouped (multi-band) pieces.
+const GROUPED = new Set(['Trio Love', 'The Aegean Duo', 'The Scarlet Pearl Cord']);
+
+function subcategoryFor(category, name) {
+  if (category !== 'bracelet' && category !== 'friendship') return null;
+  return GROUPED.has(name) ? 'grouped' : 'single';
+}
+
+function slug(s) {
+  return s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export const SEED_PRODUCTS = RAW.map(([category, name, image, description], i) => ({
+  id: slug(category + ' ' + name),
+  name,
+  category,
+  subcategory: subcategoryFor(category, name),
+  description,
+  image: I + image,
+  price: null,
+  visible: true,
+  sortOrder: i,
+}));
