@@ -30,7 +30,16 @@
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{ font-size:106%; }
-  body{ background:var(--ivory); color:var(--ink); font-family:'Jost', sans-serif; font-weight:300; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  body{
+    background:
+      linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)),
+      url("./assets/Background/2.png"),
+      var(--ivory);
+    background-repeat:no-repeat, repeat, repeat;
+    background-size:cover, 420px, auto;
+    background-attachment:scroll, fixed, scroll;
+    color:var(--ink); font-family:'Jost', sans-serif; font-weight:300; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
   h1,h2,h3,h4{ font-family:'Cormorant Garamond', serif; font-weight:500; color:var(--ink-dark); }
   a{ color:inherit; }
   img{ display:block; max-width:100%; }
