@@ -1,4 +1,4 @@
-// ---- Home page: cart button + latest verified reviews ----
+// ---- Home page: cart button + top-rated verified reviews ----
 import { isConfigured, loadAllReviews, loadProducts, escapeHtml, stars } from './store.js';
 import { initCart } from './cart-ui.js';
 
@@ -18,7 +18,16 @@ async function renderReviews() {
   try {
     const [reviews, products] = await Promise.all([loadAllReviews(), loadProducts()]);
     const images = new Map(products.map((p) => [p.id, p.image]));
-    row.innerHTML = reviews.length ? reviews.map((r, i) => {
+    const featuredReviews = [...reviews]
+      .sort((a, b) => {
+        const ratingDifference = b.rating - a.rating;
+        if (ratingDifference) return ratingDifference;
+        const aTime = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : 0;
+        const bTime = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : 0;
+        return bTime - aTime;
+      })
+      .slice(0, 10);
+    row.innerHTML = featuredReviews.length ? featuredReviews.map((r, i) => {
       const img = images.get(r.productId);
       return `
         <div class="scroll-item review-card">
