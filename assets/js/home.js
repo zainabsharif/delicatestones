@@ -1,5 +1,5 @@
 // ---- Home page: cart button + latest verified reviews ----
-import { isConfigured, loadLatestReviews, loadProducts, escapeHtml, stars } from './store.js';
+import { isConfigured, loadAllReviews, loadProducts, escapeHtml, stars } from './store.js';
 import { initCart } from './cart-ui.js';
 
 initCart();
@@ -14,8 +14,9 @@ const AVATAR_COLORS = [
 async function renderReviews() {
   const row = document.getElementById('reviewsRow');
   if (!isConfigured || !row) return;
+  row.innerHTML = '<div class="scroll-item review-card" role="status"><p class="review-quote">Loading verified reviews…</p></div>';
   try {
-    const [reviews, products] = await Promise.all([loadLatestReviews(12), loadProducts()]);
+    const [reviews, products] = await Promise.all([loadAllReviews(), loadProducts()]);
     const images = new Map(products.map((p) => [p.id, p.image]));
     row.innerHTML = reviews.length ? reviews.map((r, i) => {
       const img = images.get(r.productId);
@@ -40,6 +41,7 @@ async function renderReviews() {
       </div>`;
   } catch (err) {
     console.error('Reviews failed to load', err);
+    row.innerHTML = '<div class="scroll-item review-card" role="status"><p class="review-quote">Verified reviews could not be loaded right now. Please refresh to try again.</p></div>';
   }
 }
 

@@ -40,7 +40,7 @@ async function init() {
   } catch (err) {
     console.error(err);
     if (!cached) {
-      grid.innerHTML = `<p class="ds-loading">The collection couldn't load right now. Please refresh, or <a href="${escapeHtml(waLink('Hi Daniya! I have a question.'))}" target="_blank" rel="noopener">message Daniya on WhatsApp</a>.</p>`;
+      grid.innerHTML = `<p class="ds-loading">The collection couldn't load right now. Please refresh, or <a href="${escapeHtml(waLink('Hi! I have a question.'))}" target="_blank" rel="noopener">message DelicateStones on WhatsApp</a>.</p>`;
     }
     return;
   }

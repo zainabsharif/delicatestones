@@ -11,7 +11,7 @@ export const firebaseConfig = {
   appId: "1:768479913078:web:298732bb13396768d46b57"
 };
 
-// Daniya's WhatsApp number, digits only with country code.
+// WhatsApp contact number, digits only with country code.
 export const WHATSAPP_NUMBER = "923211782222";
 
 export const CURRENCY = "Rs.";

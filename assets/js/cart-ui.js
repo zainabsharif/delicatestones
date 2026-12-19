@@ -163,7 +163,7 @@ function renderCheckout(lines, total) {
         <label class="pay-option"><input type="radio" name="paymentMethod" value="cod" checked>
           <span><strong>Cash on delivery</strong><small>Pay in cash when your order arrives.</small></span></label>
         <label class="pay-option"><input type="radio" name="paymentMethod" value="online">
-          <span><strong>Online payment</strong><small>After ordering, you'll message Daniya on WhatsApp for account details.</small></span></label>
+          <span><strong>Online payment</strong><small>After ordering, you'll message DelicateStones on WhatsApp for account details.</small></span></label>
       </fieldset>
 
       <p class="ds-error" id="checkoutError" hidden></p>
@@ -175,7 +175,7 @@ function renderCheckout(lines, total) {
 
 function orderMessage(order) {
   const lines = order.items.map((i) => `• ${i.qty} × ${i.name} — ${formatPrice(i.price * i.qty)}`).join('\n');
-  const head = `Hi Daniya! I just placed order #${orderCode(order.id)} on the DelicateStones website.`;
+  const head = `Hi! I just placed order #${orderCode(order.id)} on the DelicateStones website.`;
   const tail = order.paymentMethod === 'online'
     ? 'I chose online payment — could you please send me your account details?'
     : 'I chose cash on delivery.';
@@ -192,10 +192,10 @@ function renderDone() {
       <h4>Thank you, ${escapeHtml(o.customerName.split(' ')[0])}!</h4>
       <p>Your order <strong>#${orderCode(o.id)}</strong> for <strong>${formatPrice(o.total)}</strong> has been placed.</p>
       ${online ? `
-        <p class="ds-done-step">One more step: send Daniya a WhatsApp message to get the account details for your online payment.</p>
-        <a class="btn btn-wa btn-block" href="${link}" target="_blank" rel="noopener">Message Daniya for account details</a>
+        <p class="ds-done-step">One more step: send DelicateStones a WhatsApp message to get the account details for your online payment.</p>
+        <a class="btn btn-wa btn-block" href="${link}" target="_blank" rel="noopener">Message DelicateStones for account details</a>
       ` : `
-        <p class="ds-done-step">You'll pay in cash when it arrives. Daniya will confirm your order on WhatsApp.</p>
+        <p class="ds-done-step">You'll pay in cash when it arrives. DelicateStones will confirm your order on WhatsApp.</p>
         <a class="btn btn-ghost btn-block" href="${link}" target="_blank" rel="noopener">Send order details on WhatsApp</a>
       `}
     </div>
@@ -256,7 +256,7 @@ async function onCheckoutSubmit(e) {
     render();
   } catch (err) {
     console.error(err);
-    errorEl.textContent = 'Sorry, the order could not be placed. Please check your connection and try again, or message Daniya on WhatsApp.';
+    errorEl.textContent = 'Sorry, the order could not be placed. Please check your connection and try again, or message DelicateStones on WhatsApp.';
     errorEl.hidden = false;
     submit.disabled = false;
     submit.textContent = 'Finalise order';

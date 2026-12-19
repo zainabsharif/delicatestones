@@ -152,6 +152,10 @@
   .rev{ background:var(--card); border:1px solid var(--line); border-radius:6px; padding:14px 18px; display:flex; gap:16px; justify-content:space-between; align-items:flex-start; }
   .rev p{ font-style:italic; margin:4px 0; }
   .rev-meta{ font-size:0.82rem; color:#77705f; }
+  dialog{ width:min(440px, calc(100vw - 32px)); margin:auto; border:1px solid var(--line); border-radius:6px; padding:24px; background:var(--card); color:var(--ink); }
+  dialog::backdrop{ background:rgba(15,12,7,0.55); }
+  dialog h2{ font-size:1.7rem; margin-bottom:14px; }
+  .dialog-actions{ display:flex; gap:10px; align-items:center; }
 </style>
 <link rel="stylesheet" href="./assets/css/shop.css">
 </head>
@@ -160,7 +164,7 @@
 <header>
   <div class="wrap">
     <a class="logo" href="index.html">
-      <img src="./assets/logo.jpg" alt="DelicateStones logo">
+      <img src="./assets/newlogo.jpeg" alt="DelicateStones logo">
       <div>
         <div class="brand">Delicate<em>Stones</em></div>
         <div class="role">Store owner</div>
@@ -168,6 +172,7 @@
     </a>
     <div class="who" id="who" hidden>
       <span id="whoEmail"></span>
+      <button type="button" class="btn btn-ghost" id="changePasswordBtn">Change password</button>
       <button type="button" class="btn btn-ghost" id="signOutBtn">Sign out</button>
     </div>
   </div>
@@ -178,6 +183,21 @@
     <p class="empty">Loading…</p>
   </div>
 </main>
+
+<dialog id="changePasswordDialog" aria-labelledby="changePasswordTitle">
+  <form class="ds-form" id="changePasswordForm" novalidate>
+    <h2 id="changePasswordTitle">Change password</h2>
+    <label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+    <label>New password<input name="newPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+    <p class="ds-error" id="changePasswordError" hidden></p>
+    <p class="ds-success" id="changePasswordSuccess" hidden></p>
+    <div class="dialog-actions">
+      <button type="submit" class="btn btn-solid">Update password</button>
+      <button type="button" class="btn btn-ghost" id="cancelPasswordChange">Cancel</button>
+    </div>
+  </form>
+</dialog>
 
 </body>
 </html>

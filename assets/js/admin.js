@@ -5,9 +5,11 @@ import {
 } from './store.js';
 import {
   getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail,
+  EmailAuthProvider, reauthenticateWithCredential, updatePassword,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-functions.js';
 import {
-  collection, doc, getDoc, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc,
+  collection, doc, getDoc, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, setDoc,
   writeBatch, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { SEED_PRODUCTS } from './catalogue-seed.js';
@@ -20,6 +22,8 @@ const state = {
   products: [],
   reviews: [],
   feedback: [],
+  notificationEmails: [],
+  admins: [],
   editingId: null,
   formImage: '',
   search: '',
@@ -28,6 +32,7 @@ const state = {
 };
 let unsubscribers = [];
 let productListDirty = false;
+let manageAdminsCall;
 
 const ORDER_FILTERS = {
   active: { label: 'To do', test: (o) => o.status === 'pending' || o.status === 'confirmed' },
@@ -48,7 +53,9 @@ if (!isConfigured) {
     </div>`;
 } else {
   const auth = getAuth(app);
+  manageAdminsCall = httpsCallable(getFunctions(app, 'us-central1'), 'manageAdmins');
   document.getElementById('signOutBtn').addEventListener('click', () => signOut(auth));
+  setupPasswordChange(auth);
   onAuthStateChanged(auth, (user) => onUser(auth, user));
 }
 
@@ -79,7 +86,7 @@ async function onUser(auth, user) {
         <h2>This account isn't a store owner yet</h2>
         <p>In Firebase console → Firestore Database, create a collection called <code>admins</code> and add a document whose ID is:</p>
         <p><code>${escapeHtml(user.uid)}</code></p>
-        <p>Give it any field (e.g. <code>name</code> = <code>Daniya</code>), then reload this page. If you've already done that, check that the rules from <code>firestore.rules</code> are published.</p>
+        <p>Give it any field (e.g. <code>name</code> = <code>DelicateStones</code>), then reload this page. If you've already done that, check that the rules from <code>firestore.rules</code> are published.</p>
       </div>`;
     return;
   }
@@ -103,7 +110,210 @@ async function onUser(auth, user) {
       state.reviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderReviews();
     }, (err) => showListenError('revList', err)),
+    onSnapshot(doc(db, 'settings', 'orderNotifications'), (snap) => {
+      const emails = snap.exists() ? snap.data().emails : [];
+      state.notificationEmails = Array.isArray(emails) ? emails : [];
+      renderNotificationSettings();
+    }, showNotificationSettingsError),
   );
+}
+
+function setupPasswordChange(auth) {
+  const dialog = document.getElementById('changePasswordDialog');
+  const form = document.getElementById('changePasswordForm');
+  const errorEl = document.getElementById('changePasswordError');
+  const successEl = document.getElementById('changePasswordSuccess');
+  const submit = form.querySelector('button[type="submit"]');
+
+  document.getElementById('changePasswordBtn').addEventListener('click', () => {
+    form.reset();
+    errorEl.hidden = true;
+    successEl.hidden = true;
+    dialog.showModal();
+  });
+  document.getElementById('cancelPasswordChange').addEventListener('click', () => dialog.close());
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    successEl.hidden = true;
+
+    const user = auth.currentUser;
+    const { currentPassword, newPassword, confirmPassword } = Object.fromEntries(new FormData(form).entries());
+    if (!user || !user.email) {
+      errorEl.textContent = 'Your sign-in session has expired. Sign in again and retry.';
+      errorEl.hidden = false;
+      return;
+    }
+    if (newPassword.length < 6) {
+      errorEl.textContent = 'The new password must be at least 6 characters.';
+      errorEl.hidden = false;
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      errorEl.textContent = 'The new passwords do not match.';
+      errorEl.hidden = false;
+      return;
+    }
+
+    submit.disabled = true;
+    try {
+      const credential = EmailAuthProvider.credential(user.email, currentPassword);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, newPassword);
+      form.reset();
+      successEl.textContent = 'Password updated successfully.';
+      successEl.hidden = false;
+    } catch (err) {
+      errorEl.textContent = err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password'
+        ? 'The current password is incorrect.'
+        : err.code === 'auth/weak-password'
+          ? 'Choose a stronger password.'
+          : 'Could not update the password: ' + (err.code || err.message);
+      errorEl.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
+function showNotificationSettingsError(err) {
+  console.error(err);
+  const status = document.getElementById('notificationSettingsError');
+  if (status) {
+    status.textContent = 'Could not load notification settings. Check that the updated Firestore rules are published.';
+    status.hidden = false;
+  }
+}
+
+function renderNotificationSettings() {
+  const input = document.getElementById('notificationEmails');
+  if (input && document.activeElement !== input) input.value = state.notificationEmails.join('\n');
+}
+
+function showAdminManagementMessage(message, isError) {
+  const error = document.getElementById('adminManagementError');
+  const success = document.getElementById('adminManagementSuccess');
+  if (!error || !success) return;
+  error.hidden = true;
+  success.hidden = true;
+  const target = isError ? error : success;
+  target.textContent = message;
+  target.hidden = false;
+}
+
+function adminManagementErrorMessage(err, fallback) {
+  if (err.message && !/^internal(?:\s+\[.*\])?$/i.test(err.message)) return err.message;
+  return `${fallback} The admin-management function may not be deployed or configured yet.`;
+}
+
+async function refreshAdminList() {
+  const list = document.getElementById('adminList');
+  if (!list) return;
+  list.innerHTML = '<p class="empty">Loading admin accounts…</p>';
+  try {
+    const { data } = await manageAdminsCall({ action: 'list' });
+    state.admins = data.administrators;
+    const currentUser = getAuth(app).currentUser;
+    const currentUid = currentUser ? currentUser.uid : '';
+    list.innerHTML = state.admins.length ? state.admins.map((administrator) => `
+      <article class="order order-head">
+        <span>${escapeHtml(administrator.email)}${administrator.uid === currentUid ? ' · You' : ''}</span>
+        <button type="button" class="btn btn-danger" data-remove-admin="${escapeHtml(administrator.uid)}" ${administrator.uid === currentUid ? 'disabled' : ''}>
+          ${administrator.uid === currentUid ? 'Current admin' : 'Remove'}
+        </button>
+      </article>`).join('') : '<p class="empty">No admin accounts were found.</p>';
+  } catch (err) {
+    console.error(err);
+    list.innerHTML = '<p class="empty">Could not load admin accounts.</p>';
+    showAdminManagementMessage(adminManagementErrorMessage(err, 'Could not load admin accounts.'), true);
+  }
+}
+
+function setupAdminManagement() {
+  const form = document.getElementById('adminForm');
+  const list = document.getElementById('adminList');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const email = form.elements.email.value.trim();
+    if (!window.confirm(`Approve admin access for ${email}? A new Firebase account will be created if needed, and a password setup link will be emailed.`)) return;
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const { data } = await manageAdminsCall({ action: 'approveInvite', email });
+      form.reset();
+      const message = data.status === 'already-admin'
+        ? 'That account already has admin access.'
+        : data.createdAccount
+          ? 'Approval complete. The Firebase account was created and a password setup link was emailed.'
+          : 'Approval complete. Admin access was granted and a password setup link was emailed.';
+      showAdminManagementMessage(message, false);
+      await refreshAdminList();
+    } catch (err) {
+      console.error(err);
+      showAdminManagementMessage(adminManagementErrorMessage(err, 'Could not approve this invitation.'), true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  list.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-remove-admin]');
+    if (!button || !window.confirm('Remove admin access for this account?')) return;
+    button.disabled = true;
+    try {
+      await manageAdminsCall({ action: 'revoke', uid: button.dataset.removeAdmin });
+      showAdminManagementMessage('Admin access removed.', false);
+      await refreshAdminList();
+    } catch (err) {
+      console.error(err);
+      showAdminManagementMessage(adminManagementErrorMessage(err, 'Could not remove admin access.'), true);
+      button.disabled = false;
+    }
+  });
+
+}
+
+async function saveNotificationEmails(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const input = document.getElementById('notificationEmails');
+  const error = document.getElementById('notificationSettingsError');
+  const success = document.getElementById('notificationSettingsSuccess');
+  const submit = form.querySelector('button[type="submit"]');
+  const emails = input.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+  const uniqueEmails = [...new Map(emails.map((email) => [email.toLowerCase(), email])).values()];
+
+  error.hidden = true;
+  success.hidden = true;
+  if (uniqueEmails.length > 50) {
+    error.textContent = 'Add no more than 50 email addresses.';
+    error.hidden = false;
+    return;
+  }
+  if (uniqueEmails.some((email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    error.textContent = 'Check the email addresses and try again. Enter one address per line.';
+    error.hidden = false;
+    return;
+  }
+
+  submit.disabled = true;
+  try {
+    await setDoc(doc(db, 'settings', 'orderNotifications'), {
+      emails: uniqueEmails,
+      updatedAt: serverTimestamp(),
+    });
+    state.notificationEmails = uniqueEmails;
+    success.textContent = uniqueEmails.length
+      ? 'Notification email addresses saved.'
+      : 'Notification emails disabled. Add an address to receive new-order alerts.';
+    success.hidden = false;
+  } catch (err) {
+    console.error(err);
+    error.textContent = 'Could not save email addresses: ' + (err.code || err.message);
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 function showListenError(id, err) {
@@ -180,6 +390,8 @@ function renderDashboard() {
       <button type="button" data-tab="products">Products</button>
       <button type="button" data-tab="feedback">Reviews to approve <span class="tab-count" id="fbCount" hidden></span></button>
       <button type="button" data-tab="reviews">Reviews</button>
+      <button type="button" data-tab="notifications">Order emails</button>
+      <button type="button" data-tab="admins">Admins</button>
     </nav>
 
     <section id="tab-orders">
@@ -228,6 +440,33 @@ function renderDashboard() {
     <section id="tab-reviews" hidden>
       <div class="rev-list" id="revList"><p class="empty">Loading reviews…</p></div>
     </section>
+
+    <section id="tab-notifications" hidden>
+      <div class="panel">
+        <h2>Order email notifications</h2>
+        <p>Enter one recipient address per line. Each address receives a summary when a new order is placed. Leave the list empty to turn off email alerts.</p>
+        <form class="ds-form" id="notificationSettingsForm">
+          <label>Email addresses<textarea id="notificationEmails" rows="6" autocomplete="off" placeholder="orders@example.com"></textarea></label>
+          <p class="ds-error" id="notificationSettingsError" hidden></p>
+          <p class="ds-success" id="notificationSettingsSuccess" hidden></p>
+          <button type="submit" class="btn btn-solid">Save email addresses</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-admins" hidden>
+      <div class="panel">
+        <h2>Admin access</h2>
+        <p>Entering an email and confirming approval creates a Firebase account if needed, grants admin access, and emails a secure password setup link. Only an existing admin can approve an invitation.</p>
+        <form class="ds-form" id="adminForm">
+          <label>New admin email<input name="email" type="email" autocomplete="off" required></label>
+          <p class="ds-error" id="adminManagementError" hidden></p>
+          <p class="ds-success" id="adminManagementSuccess" hidden></p>
+          <button type="submit" class="btn btn-solid">Approve &amp; create account</button>
+        </form>
+      </div>
+      <div class="orders" id="adminList"><p class="empty">Loading admin accounts…</p></div>
+    </section>
   `;
 
   root.querySelector('.tabs').addEventListener('click', (e) => {
@@ -235,7 +474,8 @@ function renderDashboard() {
     if (!b) return;
     state.tab = b.dataset.tab;
     root.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
-    ['orders', 'products', 'feedback', 'reviews'].forEach((t) => { document.getElementById('tab-' + t).hidden = t !== state.tab; });
+    ['orders', 'products', 'feedback', 'reviews', 'notifications', 'admins'].forEach((t) => { document.getElementById('tab-' + t).hidden = t !== state.tab; });
+    if (state.tab === 'admins') refreshAdminList();
   });
 
   document.getElementById('orderChips').addEventListener('click', (e) => {
@@ -272,6 +512,9 @@ function renderDashboard() {
   });
   document.getElementById('revList').addEventListener('click', onReviewAction);
   document.getElementById('fbList').addEventListener('click', onFeedbackAction);
+  document.getElementById('notificationSettingsForm').addEventListener('submit', saveNotificationEmails);
+  renderNotificationSettings();
+  setupAdminManagement();
 }
 
 // ---------- Orders ----------

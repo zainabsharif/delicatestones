@@ -1,6 +1,6 @@
 /* Page transition: a soft ivory veil with the logo and a drawn gold hairline. Only used between pages. */
 (function () {
-  var LOGO_SRC = './assets/logo.jpg';
+  var LOGO_SRC = './assets/newlogo.jpeg';
   var FLAG = 'dsPageTransition';
   var EXIT_MS = 520;
 

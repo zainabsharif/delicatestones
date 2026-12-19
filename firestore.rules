@@ -19,6 +19,11 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Notification recipients and settings are private to store owners.
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
     // Catalogue: everyone can read, only the owner can change it.
     match /products/{productId} {
       allow read: if true;
