@@ -2,7 +2,7 @@
 import {
   app, db, isConfigured, CATEGORIES, SUBCATEGORIES, SUBCATEGORY_SHORT, categoryLabel, escapeHtml, formatPrice, formatDate, orderCode,
   phoneHash, purchaseKey, sortProducts, stars,
-} from './store.js';
+} from './store.js?v=2';
 import {
   getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail,
   EmailAuthProvider, reauthenticateWithCredential, updatePassword,
@@ -106,10 +106,19 @@ async function onUser(auth, user) {
       state.feedback = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderFeedback();
     }, (err) => showListenError('fbList', err)),
-    onSnapshot(query(collection(db, 'reviews'), orderBy('createdAt', 'desc')), (snap) => {
-      state.reviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    onSnapshot(collection(db, 'reviews'), (snap) => {
+      state.reviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => {
+          const aTime = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : 0;
+          const bTime = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : 0;
+          return bTime - aTime;
+        });
       renderReviews();
-    }, (err) => showListenError('revList', err)),
+      renderFeedback();
+    }, (err) => {
+      showListenError('revList', err);
+      showListenError('fbList', err);
+    }),
     onSnapshot(doc(db, 'settings', 'orderNotifications'), (snap) => {
       const emails = snap.exists() ? snap.data().emails : [];
       state.notificationEmails = Array.isArray(emails) ? emails : [];
@@ -512,6 +521,7 @@ function renderDashboard() {
   });
   document.getElementById('revList').addEventListener('click', onReviewAction);
   document.getElementById('fbList').addEventListener('click', onFeedbackAction);
+  document.getElementById('fbList').addEventListener('click', onReviewAction);
   document.getElementById('notificationSettingsForm').addEventListener('submit', saveNotificationEmails);
   renderNotificationSettings();
   setupAdminManagement();
@@ -1041,15 +1051,32 @@ function renderReviews() {
   list.innerHTML = state.reviews.length ? state.reviews.map((r) => `
     <div class="rev">
       <div>
+        <span class="badge ${r.approved === true ? 'b-paid' : 'b-pending'}">${r.approved === true ? 'Published' : 'Waiting for approval'}</span>
         <div class="rating-stars">${stars(r.rating)}</div>
         <p>${escapeHtml(r.text)}</p>
         <div class="rev-meta">${escapeHtml(r.name)} · ${escapeHtml(r.productName)} · ${formatDate(r.createdAt)}</div>
       </div>
-      <button type="button" class="btn btn-danger" data-delete-review="${escapeHtml(r.id)}">Delete</button>
+      <div class="prod-btns">
+        <button type="button" class="btn ${r.approved === true ? 'btn-ghost' : 'btn-solid'}" data-review-toggle="${escapeHtml(r.id)}">${r.approved === true ? 'Hide' : 'Approve'}</button>
+        <button type="button" class="btn btn-danger" data-delete-review="${escapeHtml(r.id)}">Delete</button>
+      </div>
     </div>`).join('') : '<p class="empty">No reviews yet. Customers can review a piece once you mark their order as delivered.</p>';
 }
 
 async function onReviewAction(e) {
+  const toggle = e.target.closest('[data-review-toggle]');
+  if (toggle) {
+    const review = state.reviews.find((item) => item.id === toggle.dataset.reviewToggle);
+    if (!review) return;
+    try {
+      await updateDoc(doc(db, 'reviews', review.id), { approved: review.approved !== true });
+    } catch (err) {
+      console.error(err);
+      alert('Could not update review approval: ' + (err.code || err.message));
+    }
+    return;
+  }
+
   const b = e.target.closest('[data-delete-review]');
   if (!b || !confirm('Delete this review?')) return;
   try {
@@ -1063,14 +1090,26 @@ async function onReviewAction(e) {
 function renderFeedback() {
   const list = document.getElementById('fbList');
   if (!list) return;
-  const waiting = state.feedback.filter((f) => !f.approved).length;
+  const pendingReviews = state.reviews.filter((review) => review.approved !== true);
+  const waiting = pendingReviews.length + state.feedback.filter((f) => !f.approved).length;
   const countEl = document.getElementById('fbCount');
   countEl.textContent = waiting;
   countEl.hidden = waiting === 0;
 
-  // Waiting for approval first, then approved.
+  const reviewEntries = pendingReviews.map((review) => `
+    <div class="rev">
+      <div>
+        <span class="badge b-pending">Verified product review · Waiting for approval</span>
+        <div class="rating-stars">${stars(review.rating)}</div>
+        <p>${escapeHtml(review.text)}</p>
+        <div class="rev-meta">${escapeHtml(review.name)} · ${escapeHtml(review.productName)} · ${formatDate(review.createdAt)}</div>
+      </div>
+      <button type="button" class="btn btn-solid" data-review-toggle="${escapeHtml(review.id)}">Approve</button>
+    </div>`).join('');
+
+  // Waiting for approval first, then approved feedback.
   const sorted = [...state.feedback.filter((f) => !f.approved), ...state.feedback.filter((f) => f.approved)];
-  list.innerHTML = sorted.length ? sorted.map((f) => `
+  const feedbackEntries = sorted.map((f) => `
     <div class="rev">
       <div>
         <span class="badge ${f.approved ? 'b-paid' : 'b-pending'}">${f.approved ? 'Showing on site' : 'Waiting for approval'}</span>
@@ -1081,7 +1120,8 @@ function renderFeedback() {
         <button type="button" class="btn ${f.approved ? 'btn-ghost' : 'btn-solid'}" data-fb-toggle="${escapeHtml(f.id)}">${f.approved ? 'Hide' : 'Approve'}</button>
         <button type="button" class="btn btn-danger" data-fb-delete="${escapeHtml(f.id)}">Delete</button>
       </div>
-    </div>`).join('') : '<p class="empty">No feedback yet. Customers can add a review under any piece on the Collections page.</p>';
+    </div>`).join('');
+  list.innerHTML = reviewEntries + feedbackEntries || '<p class="empty">No reviews are waiting. Customer text feedback will appear here when submitted.</p>';
 }
 
 async function onFeedbackAction(e) {

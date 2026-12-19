@@ -223,6 +223,10 @@ nav.wrap{
     width:300px; background:rgba(255,251,243,0.85); border:1px solid var(--line);
     border-radius:4px; padding:24px 24px 20px; display:flex; flex-direction:column; gap:16px;
   }
+  .reviews-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:20px;
+  }
+  .reviews-grid .review-card{ width:auto; min-width:0; }
   .review-stars{ color:var(--gold); font-size:1.05rem; letter-spacing:3px;}
   .review-quote{ font-size:1.02rem; color:#3a352c; line-height:1.65; font-style:italic; flex:1;}
   .review-meta{ display:flex; align-items:center; gap:12px;}
@@ -297,7 +301,7 @@ nav.wrap{
 
 </style>
 <link rel="stylesheet" href="./assets/css/shop.css?v=5">
-<script type="module" src="./assets/js/home.js?v=3"></script>
+<script type="module" src="./assets/js/home.js?v=4"></script>
 <script src="./assets/elegant.js?v=3" defer></script>
 </head>
 <body>
@@ -555,13 +559,11 @@ nav.wrap{
       <p>Verified reviews from customers who've received their DelicateStones pieces.</p>
     </div>
     <div class="scroll-row-wrap">
-      <button type="button" class="scroll-arrow left" id="revLeft" aria-label="Scroll reviews left">&#8592;</button>
-      <div class="scroll-row" id="reviewsRow">
-        <div class="scroll-item review-card" role="status">
-          <p class="review-quote">Verified customer reviews will appear here once they are available.</p>
+      <div class="reviews-grid" id="reviewsRow">
+        <div class="review-card" role="status">
+          <p class="review-quote">Verified customer reviews will appear here after they have been approved.</p>
         </div>
       </div>
-      <button type="button" class="scroll-arrow right" id="revRight" aria-label="Scroll reviews right">&#8594;</button>
     </div>
   </div>
 </section>
@@ -712,7 +714,6 @@ nav.wrap{
     rightBtn.addEventListener('click', ()=> row.scrollBy({ left: scrollAmount(), behavior: 'smooth' }));
   }
   setupScrollArrows('bestsellersRow', 'bsLeft', 'bsRight');
-  setupScrollArrows('reviewsRow', 'revLeft', 'revRight');
   setupScrollArrows('collectionsRow', 'colLeft', 'colRight');
 
   // ---- Three.js powered section reveal: content flies/rotates in from empty space as each section scrolls into view ----

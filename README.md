@@ -44,7 +44,7 @@ A website for the **DelicateStones** jewelry brand — showcasing the collection
 | **🪶 The Collection** | Bracelets, necklaces, earrings, and made-to-order pieces, presented cleanly |
 | **🛒 Cart & Checkout** | Add pieces to a cart and finalise the order with cash on delivery or online payment — online payment hands the customer to WhatsApp to ask DelicateStones for account details |
 | **🗂️ Store Owner Page** | `admin.html` — sign in to add and price pieces, approve orders, change the password, and manage email notifications and admin access; open it by clicking “DelicateStones” in the footer |
-| **⭐ Verified Reviews** | Customers can review a piece only after an order of it has been delivered |
+| **⭐ Verified Reviews** | Customers can review a delivered piece; reviews appear publicly after admin approval |
 | **💬 One-Tap Questions** | Every product and the floating button open a pre-filled WhatsApp chat |
 | **📸 Instagram Linked** | Direct links straight to the brand's Instagram profile |
 | **🤖 Automated Support** | Instant answers on pricing, materials, shipping, and care — hands off to WhatsApp when needed |
@@ -182,7 +182,7 @@ Order notifications and admin-invitation emails are sent by Firebase Cloud Funct
 | **Order email notifications** | A Cloud Function sends new-order summaries to the addresses in the admin-only `settings/orderNotifications` document. Configure the Resend secret and verified sender before deploying the function. |
 | **Online payment** | After ordering, the customer gets a button that opens WhatsApp to DelicateStones with the order number, items, total, and a request for account details. The customer taps Send — a website can't send WhatsApp messages on its own without the paid WhatsApp Business API. |
 | **Order status** | On `admin.html`: *Approve* → *Mark delivered*, and *Mark paid* / *Mark unpaid* at any time. *Cancel* before delivery. |
-| **Reviews** | Marking an order delivered records which pieces that phone number bought. The review form asks for the phone number used to order; the database rules refuse any review that doesn't match a delivered purchase, and allow one review per piece per customer. The owner can delete reviews. |
+| **Reviews** | Marking an order delivered records which pieces that phone number bought. The review form asks for the phone number used to order; the database rules refuse any review that doesn't match a delivered purchase, and allow one review per piece per customer. New star-rated reviews and text feedback appear publicly only after admin approval. Older reviews without an approval status appear in the admin queue until approved. |
 | **Photos** | Photos uploaded on `admin.html` are shrunk and stored inside the product record, because file storage isn't on the free plan. You can also type a path such as `./assets/Items/Bracelets/…jpeg` for photos committed to the repo. |
 
 <br>

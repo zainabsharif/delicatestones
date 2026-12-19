@@ -4,7 +4,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Store owners: a document admins/{uid} exists for each owner account (created by hand in the console).
+    // Store owners: a document admins/{uid} exists for each owner account.
     function isAdmin() {
       return request.auth != null
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
@@ -62,13 +62,16 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
-    // Reviews: public to read. A review can only be created under the ID of an
-    // existing purchase, for that purchase's product, once (no edits).
+    // Review documents are submitted as pending; only approved reviews can be read publicly.
     match /reviews/{reviewId} {
-      allow read: if true;
+      allow get: if resource.data.approved == true || isAdmin();
+      allow list: if resource.data.approved == true || isAdmin();
       allow create: if exists(/databases/$(database)/documents/purchases/$(reviewId))
         && get(/databases/$(database)/documents/purchases/$(reviewId)).data.productId == request.resource.data.productId
         && validReview(request.resource.data);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved'])
+        && request.resource.data.approved is bool;
       allow delete: if isAdmin();
     }
 
@@ -92,13 +95,14 @@ service cloud.firestore {
     }
 
     function validReview(d) {
-      return d.keys().hasOnly(['productId', 'productName', 'name', 'rating', 'text', 'createdAt'])
-        && d.keys().hasAll(['productId', 'productName', 'name', 'rating', 'text', 'createdAt'])
+      return d.keys().hasOnly(['productId', 'productName', 'name', 'rating', 'text', 'approved', 'createdAt'])
+        && d.keys().hasAll(['productId', 'productName', 'name', 'rating', 'text', 'approved', 'createdAt'])
         && d.productId is string
         && isShortString(d.productName, 1, 120)
         && isShortString(d.name, 1, 60)
         && d.rating is int && d.rating >= 1 && d.rating <= 5
         && isShortString(d.text, 1, 1000)
+        && d.approved == false
         && d.createdAt == request.time;
     }
   }

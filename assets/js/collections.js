@@ -3,8 +3,8 @@ import {
   isConfigured, SUBCATEGORIES, categoryLabel, pieceCount, loadProducts, peekCachedProducts, loadAllReviews, reviewStats, hasPrice,
   formatPrice, escapeHtml, stars, waLink, formatDate, normalizePhone, isValidPhone,
   checkReviewEligibility, submitReview, submitFeedback, loadApprovedFeedback,
-} from './store.js';
-import { initCart, addAndNotify, savedCustomer } from './cart-ui.js';
+} from './store.js?v=2';
+import { initCart, addAndNotify, savedCustomer } from './cart-ui.js?v=2';
 
 const grid = document.querySelector('#collection .grid-4');
 const buttons = document.querySelectorAll('.category-list button');
@@ -218,7 +218,7 @@ function openReviews(productId) {
   document.body.classList.add('ds-lock');
 }
 
-function renderReviews() {
+function renderReviews(submitted = false) {
   const p = activeProduct;
   const s = stats.get(p.id);
   const list = s ? s.list : [];
@@ -235,9 +235,10 @@ function renderReviews() {
         </div>`).join('') : '<p class="muted">No reviews yet for this piece.</p>'}
     </div>
 
+    ${submitted ? '<p class="ds-success">Thank you. Your verified review will appear after it has been approved.</p>' : `
     <form class="ds-form review-form" id="reviewForm" novalidate>
       <h4>Write a review</h4>
-      <p class="muted small">Reviews are open to customers whose order of this piece has been delivered. Use the phone number you ordered with.</p>
+      <p class="muted small">Reviews are open to customers whose order of this piece has been delivered and appear publicly after store approval. Use the phone number you ordered with.</p>
       <label>Phone number used for your order<input name="phone" required inputmode="tel" placeholder="0321 1234567" value="${escapeHtml(c.phone)}"></label>
       <label>Your name (shown with the review)<input name="name" required maxlength="60" value="${escapeHtml(c.customerName)}"></label>
       <div class="star-input" role="radiogroup" aria-label="Rating">
@@ -246,7 +247,7 @@ function renderReviews() {
       <label>Your review<textarea name="text" required maxlength="1000" rows="3"></textarea></label>
       <p class="ds-error" id="reviewError" hidden></p>
       <button type="submit" class="btn btn-solid btn-block">Submit review</button>
-    </form>
+    </form>`}
   `;
 }
 
@@ -284,8 +285,6 @@ modalBody.addEventListener('submit', async (e) => {
     const check = await checkReviewEligibility(phone, activeProduct.id);
     if (!check.purchased) {
       showError("We couldn't find a delivered order of this piece for that phone number. Reviews open once your order has been delivered.");
-    } else if (check.alreadyReviewed) {
-      showError("You've already reviewed this piece — thank you!");
     } else {
       await submitReview(check.key, {
         productId: activeProduct.id,
@@ -294,12 +293,14 @@ modalBody.addEventListener('submit', async (e) => {
       });
       stats = reviewStats(await loadAllReviews());
       renderGrid();
-      renderReviews();
+      renderReviews(true);
       return;
     }
   } catch (err) {
     console.error(err);
-    showError('Sorry, the review could not be saved. Please try again.');
+    showError(err.code === 'permission-denied'
+      ? 'This review could not be submitted. It may already be awaiting approval; otherwise, please try again later.'
+      : 'Sorry, the review could not be saved. Please try again.');
   }
   submit.disabled = false;
   submit.textContent = 'Submit review';

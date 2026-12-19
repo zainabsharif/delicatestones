@@ -208,30 +208,29 @@ export async function placeOrder({ customerName, phone, address, city, notes, pa
 // that product as delivered — that's when a purchases/{hash_productId} record appears.
 export async function checkReviewEligibility(phone, productId) {
   const key = purchaseKey(await phoneHash(phone), productId);
-  const [purchase, existing] = await Promise.all([
-    getDoc(doc(db, 'purchases', key)),
-    getDoc(doc(db, 'reviews', key)),
-  ]);
-  return { key, purchased: purchase.exists(), alreadyReviewed: existing.exists() };
+  const purchase = await getDoc(doc(db, 'purchases', key));
+  return { key, purchased: purchase.exists() };
 }
 
 export async function submitReview(key, { productId, productName, name, rating, text }) {
   await setDoc(doc(db, 'reviews', key), {
-    productId, productName, name, rating, text,
+    productId, productName, name, rating, text, approved: false,
     createdAt: serverTimestamp(),
   });
 }
 
 export async function loadAllReviews() {
   if (!db) return [];
-  const snap = await getDocs(query(collection(db, 'reviews'), orderBy('createdAt', 'desc')));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const snap = await getDocs(query(collection(db, 'reviews'), where('approved', '==', true)));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => {
+    const aTime = a.createdAt && typeof a.createdAt.toMillis === 'function' ? a.createdAt.toMillis() : 0;
+    const bTime = b.createdAt && typeof b.createdAt.toMillis === 'function' ? b.createdAt.toMillis() : 0;
+    return bTime - aTime;
+  });
 }
 
 export async function loadLatestReviews(count) {
-  if (!db) return [];
-  const snap = await getDocs(query(collection(db, 'reviews'), orderBy('createdAt', 'desc'), limit(count)));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return (await loadAllReviews()).slice(0, count);
 }
 
 export function reviewStats(reviews) {

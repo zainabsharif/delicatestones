@@ -3,7 +3,7 @@ import {
   isConfigured, loadProducts, getCart, onCartChange, addToCart, setCartQty, clearCart,
   cartCount, cartLines, placeOrder, normalizePhone, isValidPhone, formatPrice,
   escapeHtml, waLink, orderCode,
-} from './store.js';
+} from './store.js?v=2';
 
 const DETAILS_KEY = 'dsCustomer';
 let view = 'cart';

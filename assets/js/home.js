@@ -1,6 +1,6 @@
 // ---- Home page: cart button + top-rated verified reviews ----
-import { isConfigured, loadAllReviews, loadProducts, escapeHtml, stars } from './store.js';
-import { initCart } from './cart-ui.js';
+import { isConfigured, loadAllReviews, loadProducts, escapeHtml, stars } from './store.js?v=2';
+import { initCart } from './cart-ui.js?v=2';
 
 initCart();
 
@@ -14,7 +14,7 @@ const AVATAR_COLORS = [
 async function renderReviews() {
   const row = document.getElementById('reviewsRow');
   if (!isConfigured || !row) return;
-  row.innerHTML = '<div class="scroll-item review-card" role="status"><p class="review-quote">Loading verified reviews…</p></div>';
+  row.innerHTML = '<div class="review-card" role="status"><p class="review-quote">Loading verified reviews…</p></div>';
   try {
     const [reviews, products] = await Promise.all([loadAllReviews(), loadProducts()]);
     const images = new Map(products.map((p) => [p.id, p.image]));
@@ -30,7 +30,7 @@ async function renderReviews() {
     row.innerHTML = featuredReviews.length ? featuredReviews.map((r, i) => {
       const img = images.get(r.productId);
       return `
-        <div class="scroll-item review-card">
+        <div class="review-card">
           <div class="review-stars">${stars(r.rating)}</div>
           <p class="review-quote">"${escapeHtml(r.text)}"</p>
           <div class="review-meta">
@@ -45,12 +45,12 @@ async function renderReviews() {
           </div>
         </div>`;
     }).join('') : `
-      <div class="scroll-item review-card">
-        <p class="review-quote">Reviews from customers appear here once their orders have been delivered. Ordered a piece? Find it in the <a href="collections.html" style="color:var(--gold-dark); text-decoration:underline;">collection</a> and tap its reviews to share your thoughts.</p>
+      <div class="review-card">
+        <p class="review-quote">Reviews from customers appear here after their orders have been delivered and their reviews approved. Ordered a piece? Find it in the <a href="collections.html" style="color:var(--gold-dark); text-decoration:underline;">collection</a> and tap its reviews to share your thoughts.</p>
       </div>`;
   } catch (err) {
     console.error('Reviews failed to load', err);
-    row.innerHTML = '<div class="scroll-item review-card" role="status"><p class="review-quote">Verified reviews could not be loaded right now. Please refresh to try again.</p></div>';
+    row.innerHTML = '<div class="review-card" role="status"><p class="review-quote">Verified reviews could not be loaded right now. Please refresh to try again.</p></div>';
   }
 }
 
